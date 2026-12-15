@@ -2,16 +2,16 @@ import { ArrowUpRight, MapPin, Star, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CatalogService } from "../lib/catalog";
-import { categoryPhoto, heroPhoto } from "../lib/catalog-art";
+import { demoServicePhoto, isIllustrativeServicePhoto } from "../lib/catalog-art";
 import { formatUzs, pricingUnits } from "../lib/currency";
 
 export function ServiceCard({ service }: { service: CatalogService }) {
   const uploaded = service.images?.[0];
-  const photo = uploaded?.path ?? categoryPhoto(service.category.slug);
+  const photo = uploaded?.path ?? (service.business.isDemo ? demoServicePhoto(service.slug) : undefined);
   return <article className="market-card">
     {photo && <div className="market-photo">
       <Image src={photo} fill alt={uploaded?.alt ?? ""} unoptimized={photo.startsWith("/api/media/")} sizes="(max-width: 640px) 95vw, (max-width: 1024px) 47vw, 380px" />
-      {(!uploaded || photo === heroPhoto) && <span className="image-note">Illyustrativ rasm</span>}
+      {isIllustrativeServicePhoto(photo) && <span className="image-note">Illyustrativ rasm</span>}
     </div>}
     <div className="market-body">
       <div className="flex flex-wrap items-center justify-between gap-2"><p className="eyebrow">{service.category.name}</p>{service.business.isDemo && <span className="pill">Demo e’lon</span>}</div>

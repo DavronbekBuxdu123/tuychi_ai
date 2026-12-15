@@ -104,3 +104,9 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 Replaced the calendar logo with the Bukhara arch and heart mark. Header, footer, authentication artwork and favicon use the same mark. Production build and local Chrome desktop/mobile checks passed.
 
 Replaced the generated mark with the project owner's gold medallion image. The optimized 384 px logo and 64 px favicon were checked.
+
+## Catalog content expansion
+
+- Added 36 optimized listing illustrations. All 41 existing demo service listings now resolve to distinct photos. Partner uploads take priority, and demo artwork is labeled as illustrative.
+- Added individual Uzbek booking notes for all 41 demo services and category-specific questions. No database migration or seed is needed.
+- Lint reported zero errors and one warning in ignored video tooling. Typecheck, all 21 tests and production build passed. Verified 41 image URLs, four desktop catalog categories and four mobile service details in Chrome.

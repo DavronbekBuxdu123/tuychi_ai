@@ -19,6 +19,8 @@ Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEM
 
 ## Current repository stage
 
+The 41 seeded demo services have individual illustrations and booking notes. Partner uploads take priority.
+
 The premium UI release passes production smoke and Chrome verification of 60 route and state combinations at two viewport sizes. Browser evidence is indexed in docs/screenshots/README.md. The owner-supplied gold medallion brand mark is shared by the header, footer, authentication and favicon. Neon migrations have been applied. Use the separate PostgreSQL and SQLite migration histories and follow docs/DEPLOYMENT.md for Vercel verification.
 
 <!-- BEGIN:nextjs-agent-rules -->

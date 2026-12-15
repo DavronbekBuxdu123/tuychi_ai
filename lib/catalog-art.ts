@@ -24,3 +24,28 @@ const productArt: Record<string, string> = {
 export function productPhoto(slug: string) {
   return productArt[slug];
 }
+
+const illustratedServices = new Set([
+  "chinor-zali", "samar-zali", "bog-marosim", "hovli-ziyofat", "oilaviy-menu", "ziyofat-menu", "shirinlik-stoli", "choy-dasturxoni", "zarafshon-katering",
+  "karnay-surnay", "jonli-kvartet", "dutor-ijro", "ziyofat-dj", "sevgi-hikoyasi", "oilaviy-foto", "foto-burchak", "jonli-efir", "mikroavtobus",
+  "kelin-kuyov-avto", "kelin-libosi", "kelin-pardoz", "atlas-noma", "oltin-noma", "mehmon-esdaligi", "sarpo-quti", "sahna-tovush", "hovli-chodir",
+  "oq-arka", "anor-fotozona", "oltin-markaz", "bahor-markaz", "tadbir-kuni", "toliq-xizmat", "nikoh-oqshomi", "korporativ-boshlovchi", "atlas-boshlovchi",
+]);
+
+const originalServiceArt: Record<string, string> = {
+  "zarafshon-zali": heroPhoto,
+  "buxoro-sadosi": art.music,
+  "karvon-foto": art.photo,
+  "buxoro-dasturxoni": art.catering,
+  "anor-bezak": art.decor,
+};
+
+export function demoServicePhoto(slug: string) {
+  if (!slug.startsWith("demo-")) return undefined;
+  const key = slug.slice(5);
+  return illustratedServices.has(key) ? `/images/listings/${key}.webp` : originalServiceArt[key];
+}
+
+export function isIllustrativeServicePhoto(path: string) {
+  return path === heroPhoto || path.startsWith("/images/listings/") || Object.values(art).includes(path);
+}

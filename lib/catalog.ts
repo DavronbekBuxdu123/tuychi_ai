@@ -7,7 +7,7 @@ import type { CatalogFilters } from "./catalog-filters";
 export const catalogInclude = {
   business: { select: { name: true, isDemo: true } },
   category: { select: { name: true, slug: true } },
-  images: { select: { path: true, alt: true }, take: 1, orderBy: { id: "asc" } },
+  images: { select: { path: true, alt: true }, take: 1, orderBy: [{ assetId: { sort: "asc", nulls: "last" } }, { id: "asc" }] },
   district: { select: { name: true, region: { select: { name: true } } } },
 } satisfies Prisma.ServiceInclude;
 

@@ -12,3 +12,12 @@ The category illustrations and demo product images in `public/images/premium/` w
 ## Brand mark
 
 The user-supplied gold medallion logo is served from `public/images/tuychi-mark.webp`. The browser favicon is a 64 px rendition of the same image at `app/icon.png`.
+
+## Listing illustrations
+
+Used built-in ImageGen for four 3 × 3 contact sheets of photorealistic event images, with edge-to-edge tiles, warm Uzbek editorial style, and no readable text. The crops are optimized WebP files in `public/images/listings/`. Listed below in row-major prompt order.
+
+- Zallar va katering. chinor-zali, samar-zali, bog-marosim, hovli-ziyofat, oilaviy-menu, ziyofat-menu, shirinlik-stoli, choy-dasturxoni, zarafshon-katering.
+- Musiqa, foto va transport. karnay-surnay, jonli-kvartet, dutor-ijro, ziyofat-dj, sevgi-hikoyasi, oilaviy-foto, foto-burchak, jonli-efir, mikroavtobus.
+- Transport, libos, taklifnoma, sovg‘a va uskunalar. kelin-kuyov-avto, kelin-libosi, kelin-pardoz, atlas-noma, oltin-noma, mehmon-esdaligi, sarpo-quti, sahna-tovush, hovli-chodir.
+- Dekor, tadbir tashkiloti va boshlovchilar. oq-arka, anor-fotozona, oltin-markaz, bahor-markaz, tadbir-kuni, toliq-xizmat, nikoh-oqshomi, korporativ-boshlovchi, atlas-boshlovchi.

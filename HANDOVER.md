@@ -145,3 +145,7 @@ The local premium hackathon demo is ready. For a repeat presentation, start on l
 ## Current brand assets
 
 The web mark is public/images/tuychi-mark.webp and the browser favicon is app/icon.png. The current design is the gold medallion supplied by the project owner.
+
+## Catalog content
+
+`lib/catalog-art.ts` maps demo service slugs to distinct illustrations, and `lib/catalog-content.ts` contains Uzbek booking notes and category questions. Partner uploads take precedence. The database continues to supply listings, capacities, prices and availability.

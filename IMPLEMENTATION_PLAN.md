@@ -21,3 +21,7 @@ Demonstrate with a fictional future Bukhara wedding for 200 guests and a 200,000
 ## Brand mark update
 
 The shared header, footer, authentication and favicon use the owner-supplied gold medallion.
+
+## Catalog content expansion
+
+The 41 existing demo services now have individually mapped images and tailored booking notes. Chrome verification passed for the sampled catalog and detail pages.
