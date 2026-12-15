@@ -94,3 +94,7 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 
 - Vercel-equivalent production build and the complete production HTTP suite passed on local PostgreSQL 17. The test covered customer/business/admin login, booking and payment, budget and 3D catering persistence, commerce, invitation privacy, and uploaded media.
 - GitHub remote configured for the owner-provided repository. The initial push returned 403 because the active credential belonged to a different GitHub account. Repository owner authorization is needed before retrying.
+
+- Verified completed Neon seed with 2 finished migrations, 14 regions, 41 services, 4 products, 3 menus and 3 role users. Public pages and all three real account logins passed on a locally hosted production build connected to Neon.
+- Published the deployment code on GitHub `main` at `b2469e4` after owner authorization. The owner will import it into Vercel. Vercel URL verification, custom domain and the optional live Groq path remain pending.
+- Confirmed the SQLite fallback serves the marketplace at http://localhost:3007. The original database passed its read-only integrity and foreign key checks.

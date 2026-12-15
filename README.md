@@ -64,3 +64,5 @@ Hackathon namoyishi bosqichlari [DEMO.md](DEMO.md) faylida. Yangilangan sahifala
 ## Production
 
 Neon PostgreSQL va Vercel uchun migratsiya, uch rol hisobi va GitHub importi qadamlari [deploy yo‘riqnomasida](docs/DEPLOYMENT.md). Mahalliy namoyish uchun SQLite va `demo-day-sqlite` Git branchi saqlangan.
+
+Deploy kodi [GitHub main](https://github.com/DavronbekBuxdu123/tuychi_ai/tree/main) branchida. Neon migratsiyasi, demo seed va uch rolga kirish tekshirildi. Vercel’dagi ochiq manzil import va deploy tugagach tekshiriladi.

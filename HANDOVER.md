@@ -2,9 +2,9 @@
 
 ## Production deployment
 
-Both PostgreSQL migrations were applied to the Neon database. The separate SQLite migration chain and the `demo-day-sqlite` checkpoint at `807dde4` preserve the local demo. The Neon seed uses distinct credentials. The first attempt reached the network transaction timeout, and the retry uses the direct connection with a longer seed-only timeout.
+Both PostgreSQL migrations were applied to the Neon database. The separate SQLite migration chain and the `demo-day-sqlite` checkpoint at `807dde4` preserve the local demo. The Neon seed uses distinct credentials. After increasing seed-only transaction limits and resuming the extras, verified 14 regions, 41 services, 4 products, 3 menus and 3 role users on Neon.
 
-For GitHub import, environment variables, deployment verification and rollback instructions, see [DEPLOYMENT.md](docs/DEPLOYMENT.md). The Vercel-equivalent build and full HTTP suite passed on disposable PostgreSQL 17. The public Vercel URL is pending GitHub authorization, project import and verification.
+For GitHub import, environment variables, deployment verification and rollback instructions, see [DEPLOYMENT.md](docs/DEPLOYMENT.md). The Vercel-equivalent build and full HTTP suite passed on disposable PostgreSQL 17. The Neon-backed production build also passed public route, role login and role-boundary checks on a local HTTP probe. GitHub main was pushed and verified at b2469e4. Vercel import is assigned to the project owner, and the public URL has yet to be verified.
 
 ## Current architecture
 
