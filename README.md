@@ -14,6 +14,10 @@
 
 200 kishilik to‘y rejalashtirayotgan oila zal, fotograf va katering takliflarini turli joylardan yig‘adi. Narxlarni solishtirish va byudjetni yangilab borish ham vaqt oladi. To‘ychi AI xizmat qidirish, tavsiyalar olish, bron yuborish va xarajatlarni kuzatishni bitta tadbirga bog‘laydi.
 
+Platforma oilalar, tadbir tashkilotchilari va xizmat ko‘rsatuvchi hamkorlar uchun mo‘ljallangan. Buxoro katalogi orqali to‘yxona, katering, foto va video, musiqa, dekoratsiya, transport hamda boshqa xizmatlar bitta qidiruvda ko‘rinadi. Har bir xizmatning narxi, to‘lovi qanday hisoblanishi va mavjud bo‘lsa, sig‘imi ko‘rsatiladi.
+
+**Saytni ochganda** katalogni ko‘rish, xizmatlarni solishtirish va 3D dasturxonni sinash mumkin. Rejani saqlash, bron yuborish va tadbirni boshqarish uchun mijoz hisobi kerak. [Jonli sayt](https://tuychiai.vercel.app/) · [Xizmatlar katalogi](https://tuychiai.vercel.app/services)
+
 ## Platforma nimalarni bajaradi?
 
 | Imkoniyat | Saytda qanday ishlaydi |
@@ -34,6 +38,37 @@ Namoyish katalogida **41 ta demo xizmat** bor. Har biriga alohida illyustratsiya
 | **Hamkor** | Xizmatlarini boshqaradi, bron so‘rovlarini ko‘rib chiqadi, kalendar va statistikani kuzatadi hamda katering taklifi yuboradi. |
 | **Administrator** | Hamkorlarni tasdiqlaydi, e’lon va sharhlarni moderatsiya qiladi, bronlar va demo to‘lovlarni kuzatadi. |
 
+### Kabinetlarda nimalar ko‘rinadi?
+
+- **Mijoz kabinetida** tadbirlar, rejalashtirilgan va tasdiqlangan xarajatlar, bronlar, mehmonlar, vazifalar, taklifnomalar va bildirishnomalar bor. Byudjet diagrammasini kabinetning umumiy ko‘rinishida ochish mumkin. [Mijoz kabineti skrinshoti](docs/screenshots/customer-desktop.jpg)
+- **Hamkor kabinetida** kiruvchi bronlar, bandlik kalendari, xizmatlar, mahsulotlar, taomnomalar va katering takliflari boshqariladi. Analitikada bronlarning holati va demo tushum ko‘rsatiladi. [Hamkor kabineti skrinshoti](docs/screenshots/business-desktop.jpg)
+- **Administrator panelida** hisoblar, hamkorlar, tadbirlar, bronlar va demo to‘lovlar bo‘yicha ko‘rsatkichlar bor. Administrator hamkorlarni tasdiqlashi, e’lon va sharhlarni ko‘rib chiqishi, bron yoki to‘lovni qidirishi mumkin. [Administrator paneli skrinshoti](docs/screenshots/admin-desktop.jpg)
+
+## Buxoroda 200 kishilik to‘y qanday rejalashtiriladi?
+
+1. **Mijoz reja tuzadi.** Tadbir turi, shahar, 200 mehmon va 200 million so‘m byudjetni matnda yozadi. Rejalashtiruvchi xarajatlarni yo‘nalishlarga ajratib, katalogdan xizmatlar va tayyorgarlik vazifalarini taklif qiladi.
+2. **Mijoz variantlarni solishtiradi.** Masalan, zalning sig‘imi 200 kishiga yetadimi, narx butun paket uchunmi va kerakli vaqt bo‘shmi. Rejani tadbirga qo‘shganda taxminiy xarajatlar byudjetda, tavsiya etilgan vazifalar tadbir jadvalida ko‘rinadi.
+3. **Mijoz bron yuboradi.** Xizmat, tadbir va vaqtni belgilaydi. Hamkor o‘z kabinetida kelgan so‘rovni tasdiqlasa, mijoz bron holatini va byudjetga yozilgan xarajatni ko‘radi.
+4. **Dasturxon hisoblanadi.** Mehmonlar soni, stol sig‘imi va taom miqdori kiritiladi. Saqlangan dasturxonni tadbirga bog‘lash yoki hamkordan katering narx taklifini so‘rash mumkin.
+5. **Administrator natijani kuzatadi.** Tizimdagi bronni tadbir yoki xizmat nomi orqali topib, holati va summasini tekshiradi. To‘lov oqimini namoyish qilish uchun demo chek mavjud.
+
+[Uch rol bitta bron bilan qanday ishlashini videoda ko‘ring](docs/Toychi-AI-Hackathon.mp4)
+
+### AI qaysi ma’lumotlardan foydalanadi?
+
+Rejalashtiruvchi tadbir turini, hududni, mehmonlar sonini va byudjetni hisobga oladi. Mijoz **Tejamkor**, **Muvozanatli** yoki **Premium** strategiyasini tanlaydi. Tizim mos e’lonlarni katalogdan olib, narx va sig‘imga qarab variant tavsiya qiladi. Narxlar va byudjet hisobi dasturda hisoblanadi. Groq sozlanganda u matnli tavsiyalarni boyitadi. [AI rejalashtiruvchi](https://tuychiai.vercel.app/ai-planner)
+
+### 3D dasturxonning narx misoli
+
+| Ko‘rsatkich | Hisob |
+| --- | ---: |
+| 200 mehmon, har stolga 10 o‘rin | 20 ta stol |
+| Har stolga bitta Buxoro oshi, demo narxi 88 000 so‘m | 1 760 000 so‘m |
+| Demo xizmat haqi | 5% · 88 000 so‘m |
+| **Jami** | **1 848 000 so‘m** |
+
+Taom sonini o‘zgartirsangiz, jami narx jonli yangilanadi. 3D sahnada stolni aylantirish va yuqoridan ko‘rish mumkin. Ushbu hisob namoyishdagi narxlar asosida keltirilgan. [3D dasturxonni sinash](https://tuychiai.vercel.app/table-builder)
+
 ## Hakamlar uchun namoyish
 
 1. [Katalogni oching](https://tuychiai.vercel.app/services). Hudud sifatida **Buxoro**ni tanlang va masalan, to‘yxonalarni solishtiring.
@@ -48,6 +83,21 @@ Namoyish katalogida **41 ta demo xizmat** bor. Har biriga alohida illyustratsiya
 **Next.js · TypeScript · Tailwind CSS · Auth.js · Prisma · Neon PostgreSQL · Three.js · Vercel**
 
 Mahalliy muhitda SQLite ishlatiladi. Groq kaliti berilsa, rejalashtiruvchi qo‘shimcha AI tavsiyalarini chiqaradi. Kalit bo‘lmasa, u katalog ma’lumotlari va rejalashtirish qoidalari asosida ishlaydi.
+
+## Tizim qanday tuzilgan?
+
+| Qism | Vazifasi |
+| --- | --- |
+| **Veb-ilova** | Next.js sahifalar va server amallarini boshqaradi. TypeScript ma’lumotlar turlarini, Tailwind CSS sahifa ko‘rinishini boshqarishda ishlatiladi. |
+| **Hisoblar va ruxsatlar** | Auth.js kirish sessiyasini boshqaradi. Kabinetlarga kirish foydalanuvchining bazada saqlangan roli asosida serverda tekshiriladi. |
+| **Ma’lumotlar va bron** | Prisma orqali tadbir, e’lon, bron va xarajatlar saqlanadi. Ma’lumotlar bazasi bir zalga ustma-ust tasdiqlangan bronlarni va bitta buyurtma uchun takroriy muvaffaqiyatli demo to‘lovni cheklaydi. |
+| **3D va joylashtirish** | Three.js dasturxon sahnasini chizadi. Ochiq sayt Vercel’da, ishlab turgan sayt ma’lumotlari Neon PostgreSQL’da joylashgan. |
+
+## Loyiha qayerga rivojlanadi?
+
+Buxorodagi keyingi bosqichda to‘yxonalar va katering hamkorlari bilan qidiruvdan bron tasdig‘igacha bo‘lgan jarayonni sinash, xizmatlar ro‘yxatini hamkorlarning o‘z suratlari bilan boyitish rejalashtirilgan. Pilot natijasini yuborilgan va tasdiqlangan bronlar soni hamda hamkorning javob vaqti orqali baholash mumkin.
+
+Sinab ko‘riladigan biznes modeli — tasdiqlangan bronlardan komissiya va hamkorlar uchun pullik reklama. Hozirgi namoyish katalogi, narxlar, to‘lov va obuna oqimlari demo ma’lumotlari bilan ishlaydi.
 
 ## Mahalliy ishga tushirish
 
