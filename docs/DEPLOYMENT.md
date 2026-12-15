@@ -45,3 +45,18 @@ Auth.js Vercel hostini avtomatik aniqlaydi. Import vaqtida AUTH_URL qiymatini bo
 ## 3. Tekshiruv
 
 Avval Vercel bergan HTTPS manzilni oching. Katalog, uch rolga haqiqiy login, AI planner, tadbir va budjet, 3D dasturxon, bron tasdiqlash va simulyatsion to‘lov chekini tekshiring. Custom domainni Vercel Domains bo‘limida asosiy URL tekshirilganidan keyin ulang. Faqat Vercel ko‘rsatgan DNS qiymatlaridan foydalaning.
+
+## Mahalliy SQLite zaxirasi
+
+Agar mahalliy `.env` ichida Neon sozlamasi turgan bo‘lsa ham, PowerShell muhitida SQLite manzilini aniq belgilang. Quyidagi buyruqlar mavjud demo ma’lumotlarini saqlab, localhost’da alohida port ochadi.
+
+~~~powershell
+$env:DATABASE_URL = 'file:./prisma/dev.db'
+$env:AUTH_URL = 'http://localhost:3007'
+$env:TUYCHI_LOCAL_DEMO = '1'
+$env:TUYCHI_BROWSER_SMOKE = '1'
+npx.cmd prisma generate
+npm.cmd run dev -- --hostname localhost --port 3007
+~~~
+
+Git checkpoint `demo-day-sqlite` → `807dde4`.

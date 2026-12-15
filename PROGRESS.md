@@ -91,3 +91,6 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Applied the two PostgreSQL migrations to Neon. Both migrations and two seed runs passed on disposable PostgreSQL 17. Direct PostgreSQL regression checks passed for concurrent booking and availability writes, adjacent slots, payment uniqueness and amount constraints.
 - The first online seed reached its transaction timeout. Retrying with the direct connection and an increased seed timeout. Production credentials are generated locally and ignored by Git. The Vercel import and public URL are pending.
 - Scanned deployment dependencies and pinned the patched Effect version through the Prisma CLI dependency. npm audit reported zero vulnerabilities.
+
+- Vercel-equivalent production build and the complete production HTTP suite passed on local PostgreSQL 17. The test covered customer/business/admin login, booking and payment, budget and 3D catering persistence, commerce, invitation privacy, and uploaded media.
+- GitHub remote configured for the owner-provided repository. The initial push returned 403 because the active credential belonged to a different GitHub account. Repository owner authorization is needed before retrying.
