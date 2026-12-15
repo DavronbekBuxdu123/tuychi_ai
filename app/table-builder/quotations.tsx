@@ -7,7 +7,7 @@ export async function Quotations({ configurationId, userId }: { configurationId:
   const [requests, businesses] = await Promise.all([
     db.cateringRequest.findMany({ where: { configurationId, configuration: { userId } }, include: { business: { select: { name: true } } } }),
     db.businessProfile.findMany({
-      where: { status: "APPROVED", ownerId: { not: null }, services: { some: { category: { slug: "catering" }, isPublished: true } } },
+      where: { status: "APPROVED", ownerId: { not: null }, services: { some: { category: { slug: "catering" }, isPublished: true, isSuspended: false } } },
       select: { id: true, name: true }, orderBy: { name: "asc" }, take: 40,
     }),
   ]);

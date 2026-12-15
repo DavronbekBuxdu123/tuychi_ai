@@ -29,7 +29,7 @@ export async function createCampaign(form: FormData) {
   const [kind, id] = input.target.split(":");
   if ((input.format === "SPONSORED_PRODUCT" && kind !== "product")
     || ((input.format === "SPONSORED_SERVICE" || input.format === "PRIORITY_SEARCH") && kind !== "service")) redirect("/business/advertising?error=target");
-  const service = kind === "service" && id ? await db.service.findUnique({ where: { id, businessId: vendor.id, isPublished: true } }) : null;
+  const service = kind === "service" && id ? await db.service.findUnique({ where: { id, businessId: vendor.id, isPublished: true, isSuspended: false } }) : null;
   const product = kind === "product" && id ? await db.product.findUnique({ where: { id, businessId: vendor.id, isPublished: true, isSuspended: false } }) : null;
   if (input.target && !service && !product) redirect("/business/advertising?error=target");
   const region = input.regionId ? await db.region.findUnique({ where: { id: input.regionId } }) : null;

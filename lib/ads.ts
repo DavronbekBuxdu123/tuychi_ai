@@ -4,7 +4,7 @@ import { db } from "./db";
 const select = {
   id: true, name: true, format: true, regionId: true,
   business: { select: { name: true, status: true } },
-  service: { select: { slug: true, isPublished: true } },
+  service: { select: { slug: true, isPublished: true, isSuspended: true } },
   product: { select: { slug: true, isPublished: true, isSuspended: true } },
 } as const;
 
@@ -17,7 +17,7 @@ export async function activeCampaigns(surface: "HOME" | "SERVICES" | "PRODUCTS",
         : surface === "PRODUCTS" ? ["SPONSORED_PRODUCT"] : ["SPONSORED_SERVICE", "PRIORITY_SEARCH"] },
       OR: [{ regionId: null }, ...(region ? [{ region: { slug: region } }] : [])],
       AND: [
-        { OR: [{ serviceId: null }, { service: { isPublished: true } }] },
+        { OR: [{ serviceId: null }, { service: { isPublished: true, isSuspended: false } }] },
         { OR: [{ productId: null }, { product: { isPublished: true, isSuspended: false } }] },
       ],
     },
@@ -35,7 +35,7 @@ export async function liveCampaign(id: string) {
 }
 
 export function adDestination(campaign: NonNullable<Awaited<ReturnType<typeof liveCampaign>>>) {
-  if (campaign.service?.isPublished) return `/services/${campaign.service.slug}`;
+  if (campaign.service?.isPublished && !campaign.service.isSuspended) return `/services/${campaign.service.slug}`;
   if (campaign.product?.isPublished && !campaign.product.isSuspended) return `/products/${campaign.product.slug}`;
   return `/services?q=${encodeURIComponent(campaign.business.name)}`;
 }

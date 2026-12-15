@@ -1,3 +1,5 @@
+import { ReadyMenus } from "./ready-menus";
+import { HomeCalculator } from "./home-calculator";
 import { CalendarDays, Handshake, Utensils } from "lucide-react";
 import { SponsoredResults } from "./sponsored-results";
 import Image from "next/image";
@@ -47,6 +49,8 @@ export default async function Home() {
           <div><Handshake aria-hidden="true" className="text-bronze" /><h2 className="mt-3 font-serif text-2xl">Xizmatni bron qiling</h2><p className="my-2 text-sm text-stone-700">Bo‘sh vaqtni tekshiring va xizmat ko‘rsatuvchiga so‘rov yuboring.</p><Link className="text-sm font-semibold text-bronze underline" href="/services">Xizmatlarni ko‘rish</Link></div>
         </div>
       </section>
+      <ReadyMenus />
+      <div className="page-width pt-12"><HomeCalculator /></div>
       <section className="page-width grid items-start gap-6 py-12 lg:grid-cols-2">
         <div className="rounded-3xl bg-ink p-7 text-white sm:p-9"><h2 className="font-serif text-3xl">Tadbir xizmatlarini ko‘rsatasizmi?</h2><p className="mt-3 text-stone-200">Katalog e’loni, mavjudlik kalendari va bron so‘rovlarini bitta kabinetdan boshqaring.</p><Link className="mt-5 inline-block font-semibold text-champagne underline" href="/partners">Hamkor sifatida qo‘shilish</Link></div>
         <div><h2 className="font-serif text-3xl">Ko‘p so‘raladigan savollar</h2>

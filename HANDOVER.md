@@ -6,10 +6,10 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 ## Completed features and verification
 
-- Local Git, dependency lockfile, environment template, catalog seed, and ten forward migrations.
+- Local Git, dependency lockfile, environment template, catalog seed, and eleven forward migrations.
 - The local seed has 14 regions, 13 Bukhara city/district entries, 12 categories, 23 fictional businesses, 41 services and resources, 25 catering items, three role accounts, and a 200 guest demo event. Two successive seed runs succeeded.
 - Public HTTP smoke passed for home, service search, service details, planner, table builder, partner page, login, and registration routes. All three seeded roles signed in. Anonymous and customer access to the administrator dashboard was correctly redirected.
-- Nineteen automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
+- Twenty automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
 
 - Production build and startup passed. The isolated write suite passed registration, event creation, AI plan application, booking, confirmation, demo payment, and catering persistence.
 
@@ -20,6 +20,8 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 - Marketplace comparison, account favorites, ratings, public approved reviews, notifications, demo customs, and event Sarpo passed production smoke.
 
 - Product catalog, demo checkout and stock accounting, merchant product management, sponsored placements, campaign approval and metrics, administrator tariffs, demo subscription, and budget/business charts passed production verification.
+
+Release smoke also verified photo uploads, unpublished cover protection, service packages, menu presets, comparison routes and service moderation.
 
 ## Partially implemented features
 
@@ -52,7 +54,7 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 ## Database and API structure
 
-- Migrations `20261215000100`–`20261215001000` cover catalog, accounts and auth limits, events/members/expenses, AI plans, availability/bookings/orders/payments, and catering products/configurations.
+- Migrations `20261215000100`–`20261215001100` cover catalog, accounts and auth limits, events/members/expenses, AI plans, availability/bookings/orders/payments, and catering products/configurations.
 - Events connect to budgets, bookings, plans, and table configurations. Confirmed booking writes the order and commitment together. A successful simulated payment updates the order and expense in the same transaction.
 - Auth HTTP handlers live at `/api/auth/[...nextauth]`. Other mutations use App Router Server Actions. Public pages include `/`, `/services`, service detail, `/ai-planner`, `/table-builder`, `/partners`, `/register`, and `/login`. Role entry points are `/dashboard`, `/business`, and `/admin`.
 
@@ -97,9 +99,9 @@ In a second shell:
 ~~~powershell
 $env:SMOKE_URL = 'http://localhost:3001'
 $env:SMOKE_DATABASE_FILE = 'prisma/smoke-p0.db'
-node scripts/smoke.mjs --write --quote --invite --community --commerce
+node scripts/smoke.mjs --write --quote --invite --community --commerce --release
 ~~~
 
 ## Next implementation step
 
-Finish release polish and rehearse the full Bukhara wedding demonstration. Track remaining enhancements and test limits in this handover.
+Add administrator monitoring for bookings, service orders and demo payments, then verify access and quote notifications on a fresh test database. See [DEMO.md](DEMO.md) for the verified demo walkthrough.

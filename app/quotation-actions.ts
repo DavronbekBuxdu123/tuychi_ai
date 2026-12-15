@@ -18,7 +18,7 @@ export async function sendCateringRequest(configurationId: string, form: FormDat
       include: { items: { include: { item: { select: { name: true } } } }, requests: { select: { status: true } } },
     });
     const business = await tx.businessProfile.findFirst({
-      where: { id: businessId, status: "APPROVED", ownerId: { not: null }, services: { some: { isPublished: true, category: { slug: "catering" } } } },
+      where: { id: businessId, status: "APPROVED", ownerId: { not: null }, services: { some: { isPublished: true, isSuspended: false, category: { slug: "catering" } } } },
     });
     if (!config || !business || !config.items.length || config.requests.some((request) => request.status === "ACCEPTED")) notFound();
     const tables = Math.ceil(config.guests / config.seats);

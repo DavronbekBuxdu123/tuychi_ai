@@ -38,11 +38,12 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
       {!user ? <Link href="/login" className="primary-button mt-6">Reja yaratish uchun kirish</Link> : user.role !== "CUSTOMER" ? <p className="mt-6">Rejalashtiruvchi mijoz hisobidan foydalaniladi.</p> : (
         <form action={createPlan} className="mt-6 grid gap-4 rounded-3xl border border-bronze/15 bg-white p-6 sm:grid-cols-2 lg:grid-cols-3">
           <label className="field sm:col-span-2 lg:col-span-3">Tadbir haqida <textarea name="prompt" maxLength={1500} rows={3} placeholder="Buxoroda 200 kishilik to‘y qilmoqchiman. Byudjetim 200 million so‘m." /></label>
-          <label className="field">Hudud <select name="regionId" required defaultValue={regions.find((region) => region.slug === "buxoro")?.id}>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}</select></label>
-          <label className="field">Tadbir turi <select name="group">{Object.values(eventTypes).map((name) => <option key={name}>{name}</option>)}</select></label>
+          <label className="field">Hudud <select name="regionId"><option value="">Matndan aniqlash</option>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}</select></label>
+          <label className="field">Tadbir turi <select name="group"><option value="">Matndan aniqlash</option>{Object.values(eventTypes).map((name) => <option key={name}>{name}</option>)}</select></label>
           <label className="field">Strategiya <select name="strategy" defaultValue="BALANCED">{Object.entries(strategyLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
           <label className="field">Mehmonlar soni <input name="guests" type="number" min={1} max={100000} placeholder="Matndan aniqlash" /></label>
           <label className="field">Byudjet (so‘m) <input name="budget" type="number" min={1} max={2147483647} placeholder="Matndan aniqlash" /></label>
+          <label className="field">Tadbir sanasi<input type="date" name="date" /></label>
           <div className="self-end"><button className="primary-button" type="submit">Reja yaratish</button></div>
         </form>
       )}
@@ -57,7 +58,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
           {selected.eventId ? <Link className="mt-6 inline-block text-bronze underline" href={`/dashboard/events/${selected.eventId}`}>Bog‘langan tadbir</Link> : events.length > 0 ? <form action={applyPlan.bind(null, selected.id)} className="mt-7 flex flex-wrap items-end gap-4"><label className="field">Tadbir<select name="eventId">{events.map((event) => <option value={event.id} key={event.id}>{event.name}</option>)}</select></label><label className="flex items-center gap-2 py-3 text-sm"><input name="confirm" value="yes" type="checkbox" required /> Xarajatlarni qo‘shishni tasdiqlayman</label><button className="primary-button" type="submit">Tadbirga qo‘shish</button></form> : <Link className="mt-6 inline-block text-bronze underline" href="/dashboard/events">Hududi va mehmonlar soni mos tadbir yarating</Link>}
         </section>
       )}
-      {plans.length > 0 && <section className="mt-8"><h2 className="mb-4 font-serif text-3xl">Saqlangan rejalar</h2><ul className="space-y-2">{plans.map((plan) => <li key={plan.id}><Link className="text-bronze underline" href={`/ai-planner?plan=${plan.id}`}>{strategyLabels[plan.strategy]} · {plan.region.name} · {new Intl.DateTimeFormat("uz-UZ", { dateStyle: "medium", timeZone: "Asia/Tashkent" }).format(plan.createdAt)}</Link></li>)}</ul></section>}
+      {plans.length > 0 && <form action="/ai-planner/compare" className="mt-8"><h2 className="mb-4 font-serif text-3xl">Saqlangan rejalar</h2><ul className="space-y-2">{plans.map((plan) => <li key={plan.id}><label className="mr-2"><input type="checkbox" name="id" value={plan.id} aria-label={strategyLabels[plan.strategy]} /></label><Link className="text-bronze underline" href={`/ai-planner?plan=${plan.id}`}>{strategyLabels[plan.strategy]} · {plan.region.name} · {new Intl.DateTimeFormat("uz-UZ", { dateStyle: "medium", timeZone: "Asia/Tashkent" }).format(plan.createdAt)}</Link></li>)}</ul><button className="view-button mt-3" type="submit">Tanlangan rejalarni taqqoslash</button></form>}
     </main>
   );
 }

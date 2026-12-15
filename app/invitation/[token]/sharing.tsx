@@ -1,5 +1,6 @@
 "use client";
 
+import { differenceInMinutes } from "date-fns";
 import { useEffect, useState } from "react";
 
 export function InvitationTools({ startsAt, initial }: { startsAt: number; initial: number }) {
@@ -21,7 +22,7 @@ export function InvitationTools({ startsAt, initial }: { startsAt: number; initi
       setStatus("Havolani brauzer manzil satridan nusxalashingiz mumkin.");
     }
   }
-  const minutes = Math.ceil(remaining / 60_000);
+  const minutes = differenceInMinutes(remaining, 0, { roundingMethod: "ceil" });
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor(minutes / 60) % 24;
   return <div className="mt-5"><p className="text-lg font-medium">{remaining > 0 ? `${days} kun ${hours} soat ${minutes % 60} daqiqa qoldi` : "Tadbir vaqti keldi"}</p>

@@ -70,3 +70,20 @@ export const demoPlannerNotes = {
   timeline: ["Tadbirdan oldin: joy va menyuni tanlash", "Tadbir kuni: mehmonlarni kutib olish", "Tadbir oxiri: xizmatlar bo‘yicha hisob-kitob"],
   tips: ["Bo‘sh ish kunlaridagi takliflarni solishtiring.", "Stolga buyurtma berishdan oldin tasdiqlangan mehmonlar sonini hisoblang."],
 };
+
+export function extractEventBrief(input: string, regions: readonly { id: string; name: string }[]) {
+  const clean = (value: string) => value.toLowerCase().replace(/['’ʻʼ]/g, "‘");
+  const normalized = clean(input);
+  const region = [...regions].sort((first, second) => second.name.length - first.name.length)
+    .find((entry) => normalized.includes(clean(entry.name)));
+  const group = /sunnat/.test(normalized) ? "Sunnat to‘yi"
+    : /tug‘ilgan kun/.test(normalized) ? "Tug‘ilgan kun"
+    : /yubiley/.test(normalized) ? "Yubiley"
+    : /korporativ/.test(normalized) ? "Korporativ tadbir"
+    : /konferensiya/.test(normalized) ? "Konferensiya"
+    : /unashtiruv/.test(normalized) ? "Unashtiruv"
+    : /to‘y|nikoh/.test(normalized) ? "To‘y" : undefined;
+  const date = normalized.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
+  const style = normalized.match(/\b(?:premium|milliy|zamonaviy|klassik|minimal)\b/)?.[0];
+  return { ...parseUzbekBrief(input), regionId: region?.id, group, date, style };
+}

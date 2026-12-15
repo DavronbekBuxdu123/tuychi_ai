@@ -12,7 +12,7 @@ export default async function Advertising({ searchParams }: { searchParams: Prom
     searchParams,
     db.businessProfile.findUnique({
       where: { ownerId: user.id }, include: {
-        services: { where: { isPublished: true }, select: { id: true, name: true } },
+        services: { where: { isPublished: true, isSuspended: false }, select: { id: true, name: true } },
         products: { where: { isPublished: true, isSuspended: false }, select: { id: true, name: true } },
         campaigns: { orderBy: { createdAt: "desc" }, take: 50 },
       },

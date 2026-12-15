@@ -40,7 +40,7 @@ export async function saveTable(form: FormData) {
     const event = eventId ? await tx.event.findFirst({ where: { id: eventId, ...eventScope(user.id, true) } }) : null;
     if (eventId && (!event || event.guests !== input.guests)) redirect("/table-builder?error=event");
     const selected = new Map(input.selection.map((item) => [item.itemId, item.quantity]));
-    const products = await tx.cateringItem.findMany({ where: { id: { in: [...selected.keys()] }, isActive: true } });
+    const products = await tx.cateringItem.findMany({ where: { id: { in: [...selected.keys()] }, isActive: true, OR: [{ businessId: null }, { business: { status: "APPROVED" } }] } });
     if (products.length !== input.selection.length) redirect("/table-builder?error=items");
     const items = products.map((item) => ({ itemId: item.id, priceUzs: item.priceUzs, quantity: selected.get(item.id)! }));
     const totals = cateringTotals(input.guests, input.design.seats, items, input.budget);

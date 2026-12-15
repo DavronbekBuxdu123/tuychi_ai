@@ -48,3 +48,5 @@ npm.cmd run start
 ~~~
 
 `scripts/smoke.mjs` ishlayotgan serverni talab qiladi. To‘liq yozuv sinovi uchun alohida baza va portdan foydalaning. Aniq buyruqlar [HANDOVER.md](HANDOVER.md) faylida.
+
+Hackathon namoyishi bosqichlari [DEMO.md](DEMO.md) faylida.

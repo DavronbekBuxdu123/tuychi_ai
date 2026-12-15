@@ -44,6 +44,10 @@ model Category {
 }
 
 model BusinessProfile {
+  description String?
+  contact String?
+  menus CateringMenu[]
+  cateringProducts CateringItem[]
   subscription BusinessSubscription?
   products Product[]
   campaigns Campaign[]
@@ -70,6 +74,9 @@ enum PricingUnit {
 }
 
 model Service {
+  isSuspended Boolean @default(false)
+  images ServiceImage[]
+  packages ServicePackage[]
   campaigns Campaign[]
   favorites Favorite[]
   reviews Review[]
@@ -114,6 +121,7 @@ enum BusinessStatus {
 }
 
 model User {
+  media MediaAsset[]
   cartItems CartItem[]
   productOrders ProductOrder[]
   favorites Favorite[]
@@ -374,6 +382,9 @@ enum TableCloth {
 }
 
 model CateringItem {
+  businessId String?
+  business BusinessProfile? @relation(fields: [businessId], references: [id])
+  menuItems CateringMenuItem[]
   id       String @id @default(cuid())
   slug     String @unique
   name     String
@@ -521,6 +532,8 @@ model Guest {
 }
 
 model DigitalInvitation {
+  coverId String?
+  cover MediaAsset? @relation(fields: [coverId], references: [id])
   id        String @id @default(cuid())
   eventId   String @unique
   token     String @unique
@@ -662,6 +675,8 @@ model Product {
 }
 
 model ProductImage {
+  assetId String?
+  asset MediaAsset? @relation(fields: [assetId], references: [id])
   id        String @id @default(cuid())
   productId String
   path      String
@@ -766,4 +781,63 @@ model BusinessSubscription {
   endsAt     DateTime
   isActive   Boolean @default(true)
   business   BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model MediaAsset {
+  id               String @id @default(cuid())
+  ownerId          String
+  mimeType         String
+  data             Bytes
+  owner            User @relation(fields: [ownerId], references: [id])
+  services         ServiceImage[]
+  products         ProductImage[]
+  invitationCovers DigitalInvitation[]
+  createdAt        DateTime @default(now())
+}
+
+model ServiceImage {
+  id        String @id @default(cuid())
+  serviceId String
+  assetId   String?
+  path      String
+  alt       String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  asset     MediaAsset? @relation(fields: [assetId], references: [id])
+  @@unique([serviceId, path])
+}
+
+model ServicePackage {
+  id          String @id @default(cuid())
+  serviceId   String
+  name        String
+  description String
+  priceUzs    Int
+  service     Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  @@unique([serviceId, name])
+}
+
+enum MenuTier {
+  ECONOMY
+  STANDARD
+  PREMIUM
+}
+
+model CateringMenu {
+  id         String @id @default(cuid())
+  businessId String
+  name       String
+  tier       MenuTier
+  business   BusinessProfile @relation(fields: [businessId], references: [id])
+  items      CateringMenuItem[]
+  createdAt  DateTime @default(now())
+  @@unique([businessId, name])
+}
+
+model CateringMenuItem {
+  menuId   String
+  itemId   String
+  quantity Int
+  menu     CateringMenu @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  item     CateringItem @relation(fields: [itemId], references: [id])
+  @@id([menuId, itemId])
 }

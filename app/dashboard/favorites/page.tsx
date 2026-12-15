@@ -9,7 +9,7 @@ import { setFavorite } from "../../community-actions";
 export default async function Favorites() {
   const user = await requireRole("CUSTOMER");
   const favorites = await db.favorite.findMany({
-    where: { userId: user.id, service: { isPublished: true, business: { status: "APPROVED" } } },
+    where: { userId: user.id, service: { isPublished: true, isSuspended: false, business: { status: "APPROVED" } } },
     include: { service: { include: catalogInclude } }, orderBy: { createdAt: "desc" }, take: 100,
   });
   return <AccountShell title="Saralangan xizmatlar" name={user.name}>

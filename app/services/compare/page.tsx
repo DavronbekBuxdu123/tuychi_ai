@@ -7,7 +7,7 @@ export default async function Compare({ searchParams }: { searchParams: Promise<
   const { id } = await searchParams;
   const ids = [...new Set(Array.isArray(id) ? id : id ? [id] : [])].filter((value) => value.length <= 100).slice(0, 4);
   const services = await db.service.findMany({
-    where: { id: { in: ids }, isPublished: true, business: { status: "APPROVED" } }, include: catalogInclude, orderBy: { name: "asc" },
+    where: { id: { in: ids }, isPublished: true, isSuspended: false, business: { status: "APPROVED" } }, include: catalogInclude, orderBy: { name: "asc" },
   });
   return <main className="page-width py-12"><h1 className="font-serif text-5xl">Xizmatlarni taqqoslash</h1>
     <Link className="mt-4 inline-block text-bronze underline" href="/services">Katalogga qaytish</Link>

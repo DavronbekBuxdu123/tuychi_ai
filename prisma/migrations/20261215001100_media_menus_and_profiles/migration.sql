@@ -1,0 +1,34 @@
+CREATE TABLE "MediaAsset" (
+ "id" TEXT NOT NULL PRIMARY KEY, "ownerId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+ "mimeType" TEXT NOT NULL, "data" BLOB NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE "ServiceImage" (
+ "id" TEXT NOT NULL PRIMARY KEY, "serviceId" TEXT NOT NULL REFERENCES "Service"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ "path" TEXT NOT NULL, "alt" TEXT NOT NULL, "assetId" TEXT REFERENCES "MediaAsset"("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX "ServiceImage_serviceId_path_key" ON "ServiceImage"("serviceId","path");
+CREATE TABLE "ServicePackage" (
+ "id" TEXT NOT NULL PRIMARY KEY, "serviceId" TEXT NOT NULL REFERENCES "Service"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ "name" TEXT NOT NULL, "description" TEXT NOT NULL, "priceUzs" INTEGER NOT NULL CHECK ("priceUzs" >= 0)
+);
+CREATE UNIQUE INDEX "ServicePackage_serviceId_name_key" ON "ServicePackage"("serviceId","name");
+
+ALTER TABLE "DigitalInvitation" ADD COLUMN "coverId" TEXT REFERENCES "MediaAsset"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "ProductImage" ADD COLUMN "assetId" TEXT REFERENCES "MediaAsset"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "BusinessProfile" ADD COLUMN "description" TEXT;
+ALTER TABLE "BusinessProfile" ADD COLUMN "contact" TEXT;
+ALTER TABLE "CateringItem" ADD COLUMN "businessId" TEXT REFERENCES "BusinessProfile"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+CREATE TABLE "CateringMenu" (
+ "id" TEXT NOT NULL PRIMARY KEY, "businessId" TEXT NOT NULL REFERENCES "BusinessProfile"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+ "name" TEXT NOT NULL, "tier" TEXT NOT NULL CHECK ("tier" IN ('ECONOMY','STANDARD','PREMIUM')),
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX "CateringMenu_businessId_name_key" ON "CateringMenu"("businessId","name");
+CREATE TABLE "CateringMenuItem" (
+ "menuId" TEXT NOT NULL REFERENCES "CateringMenu"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ "itemId" TEXT NOT NULL REFERENCES "CateringItem"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+ "quantity" INTEGER NOT NULL CHECK ("quantity" BETWEEN 1 AND 100),
+ PRIMARY KEY ("menuId","itemId")
+);
+ALTER TABLE "Service" ADD COLUMN "isSuspended" BOOLEAN NOT NULL DEFAULT false;

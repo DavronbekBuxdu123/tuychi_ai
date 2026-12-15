@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { submitRsvp } from "../../coordination-actions";
@@ -21,7 +22,7 @@ const messages: Record<string, string> = {
 async function loadInvitation(token: string) {
   const invitation = await db.digitalInvitation.findUnique({
     where: { token, isPublic: true },
-    select: { title: true, hosts: true, address: true, message: true, template: true, accent: true, startsAt: true },
+    select: { title: true, hosts: true, address: true, message: true, template: true, accent: true, startsAt: true, coverId: true },
   });
   return invitation ? { invitation, remaining: Math.max(0, invitation.startsAt.getTime() - Date.now()) } : null;
 }
@@ -37,6 +38,7 @@ export default async function Invitation({ params, searchParams }: {
 
   return <main className="page-width py-12">
     <article className={`mx-auto max-w-2xl rounded-[2rem] p-7 text-center sm:p-12 ${templates[invitation.template]}`} style={{ borderColor: invitation.accent }}>
+      {invitation.coverId && <Image className="mx-auto mb-5 max-h-80 rounded-2xl object-cover" src={`/api/media/${invitation.coverId}`} width={620} height={380} alt={invitation.title} unoptimized />}
       <p className="text-sm tracking-wide">{invitation.hosts}</p><h1 className="mt-3 font-serif text-5xl sm:text-6xl">{invitation.title}</h1>
       <p className="mt-4 whitespace-pre-line text-stone-800">{invitation.message}</p>
       <p className="mt-6 font-bold">{formatEventDate(invitation.startsAt)}</p><p className="mt-2">{invitation.address}</p>

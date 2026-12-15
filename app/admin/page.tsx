@@ -20,7 +20,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const stats = [["Hisoblar", userCount], ["Hamkorlar", businessCount], ["Tadbirlar", events], ["Bronlar", bookings], ["Demo to‘lovlar", formatUzs(payments._sum.amountUzs ?? 0)]] as const;
   return <AccountShell title="Administrator paneli" name={user.name}>
     <Link href="/admin/reviews" className="mt-5 inline-block text-bronze underline">Sharhlarni boshqarish</Link>
-    <Link href="/admin/products" className="ml-4 text-bronze underline">Mahsulotlar nazorati</Link> <Link href="/admin/advertising" className="ml-4 text-bronze underline">Reklama</Link> <Link href="/admin/settings" className="ml-4 text-bronze underline">Tariflar</Link>
+    <Link href="/admin/products" className="ml-4 text-bronze underline">Mahsulotlar nazorati</Link> <Link href="/admin/advertising" className="ml-4 text-bronze underline">Reklama</Link> <Link href="/admin/settings" className="ml-4 text-bronze underline">Tariflar</Link> <Link href="/admin/categories" className="ml-4 text-bronze underline">Toifa va hududlar</Link> <Link href="/admin/services" className="ml-4 text-bronze underline">Xizmatlar nazorati</Link>
     <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">{stats.map(([label, value]) => <div key={label} className="rounded-2xl border border-bronze/15 bg-white p-4"><dt className="text-sm">{label}</dt><dd className="mt-2 font-bold">{value}</dd></div>)}</dl>
     <form className="mt-6 flex max-w-lg items-end gap-3" action="/admin"><label className="field flex-1">Hisob yoki hamkor<input name="q" defaultValue={query} /></label><button className="primary-button" type="submit">Qidirish</button></form>
     <div className="mt-6 grid gap-6 lg:grid-cols-2">

@@ -32,7 +32,7 @@ export async function searchCatalog(filters: CatalogFilters) {
       bookings: { none: { ...range, status: { in: ["CONFIRMED", "COMPLETED"] } } },
       blocks: { none: range },
     } } : undefined,
-    isPublished: true,
+    isPublished: true, isSuspended: false,
     business: { status: "APPROVED" },
     ...(keyword ? {
       OR: [
@@ -69,14 +69,17 @@ export async function searchCatalog(filters: CatalogFilters) {
 
 export function serviceDetails(slug: string) {
   return db.service.findUnique({
-    where: { slug, isPublished: true, business: { status: "APPROVED" } },
-    include: catalogInclude,
+    where: { slug, isPublished: true, isSuspended: false, business: { status: "APPROVED" } },
+    include: {
+      ...catalogInclude, images: true, packages: { orderBy: { priceUzs: "asc" } },
+      business: { select: { name: true, isDemo: true, contact: true, description: true } },
+    },
   });
 }
 
 export function relatedServices(service: CatalogService) {
   return db.service.findMany({
-    where: { isPublished: true, business: { status: "APPROVED" }, categoryId: service.categoryId, id: { not: service.id } },
+    where: { isPublished: true, isSuspended: false, business: { status: "APPROVED" }, categoryId: service.categoryId, id: { not: service.id } },
     include: catalogInclude, orderBy: { slug: "asc" }, take: 3,
   });
 }

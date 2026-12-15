@@ -10,7 +10,7 @@ import { eventScope } from "../lib/events";
 export async function setFavorite(slug: string, selected: boolean) {
   const user = await requireRole("CUSTOMER");
   const service = await db.service.findUnique({
-    where: { slug, isPublished: true, business: { status: "APPROVED" } }, select: { id: true },
+    where: { slug, isPublished: true, isSuspended: false, business: { status: "APPROVED" } }, select: { id: true },
   });
   if (!service) notFound();
   const key = { userId: user.id, serviceId: service.id };

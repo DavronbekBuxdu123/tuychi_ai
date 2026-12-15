@@ -33,7 +33,7 @@ export async function requestBooking(slug: string, form: FormData) {
       const [event, resource] = await Promise.all([
         tx.event.findFirst({ where: { id: eventId, ...eventScope(user.id, true) } }),
         tx.bookableResource.findFirst({
-          where: { id: resourceId, isActive: true, service: { slug, isPublished: true, business: { status: "APPROVED" } } },
+          where: { id: resourceId, isActive: true, service: { slug, isPublished: true, isSuspended: false, business: { status: "APPROVED" } } },
           include: { service: { include: { business: { select: { ownerId: true } } } } },
         }),
       ]);

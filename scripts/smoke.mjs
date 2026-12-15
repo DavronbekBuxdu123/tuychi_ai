@@ -1,5 +1,6 @@
 import "dotenv/config";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { DatabaseSync } from "node:sqlite";
 
 const base = new URL(process.env.SMOKE_URL ?? "http://localhost:3000");
@@ -69,7 +70,7 @@ function session() {
         body.append(attributes.name, attributes.value ?? "");
       }
     }
-    for (const [key, value] of Object.entries(values)) body.set(key, String(value));
+    for (const [key, value] of Object.entries(values)) body.set(key, value instanceof Blob ? value : String(value));
     const response = await request(path, { method: "POST", body });
     assert.ok([200, 303].includes(response.status), `Action at ${path} returned ${response.status}`);
     const location = response.headers.get("location");
@@ -249,6 +250,40 @@ if (process.argv.includes("--write")) {
       await business.submit("/business/settings", "Faollashtirish", { confirm: "yes" });
       await business.page("/business/settings", "Faol");
       console.info("Product stock and demo checkout, campaign moderation and tracking, charts, tariffs and demo subscription passed.");
+    }
+    if (process.argv.includes("--release")) {
+      const image = await sharp({ create: { width: 24, height: 24, channels: 3, background: "#c88a17" } }).png().toBuffer();
+      const photo = new File([image], "smoke.png", { type: "image/png" });
+      const listing = "/services/demo-zarafshon-zali";
+      await business.submit("/business/services", "Rasm qo‘shish", { photo, alt: "Smoke venue photo" });
+      await business.submit("/business/services", "Paketni saqlash", { name: "Smoke paket", description: "Smoke tavsif", priceUzs: 100_000 });
+      await guest.page(listing, "Smoke paket");
+      const serviceImage = db.prepare("SELECT assetId FROM ServiceImage WHERE alt = 'Smoke venue photo' ORDER BY rowid DESC LIMIT 1").get();
+      const media = await guest.request("/api/media/" + serviceImage.assetId);
+      assert.equal(media.status, 200);
+      assert.equal(media.headers.get("content-type"), "image/webp");
+      const invalid = await business.submit("/business/services", "Rasm qo‘shish", { photo: new File(["invalid"], "invalid.png", { type: "image/png" }), alt: "Invalid" });
+      assert.equal(invalid?.searchParams.get("error"), "photo");
+
+      const coord = event.pathname + "/coordination";
+      await customer.submit(coord, "Taklifnomani saqlash", {
+        title: "Smoke cover", hosts: "Demo mezbonlar", address: "Buxoro", message: "Taklif matni", template: "FLORAL",
+        accent: "#803952", startsAt, cover: photo,
+      });
+      const draft = db.prepare("SELECT token, coverId FROM DigitalInvitation WHERE eventId = ?").get(eventId);
+      assert.equal((await guest.request("/invitation/" + draft.token)).status, 404);
+      assert.equal((await guest.request("/api/media/" + draft.coverId)).status, 404);
+
+      const menu = db.prepare("SELECT id FROM CateringMenu WHERE name = 'Oila taomnomasi'").get();
+      await guest.page("/table-builder?menu=" + menu.id, "3 034 500 so‘m");
+      await customer.page("/ai-planner/compare", "AI rejalarni taqqoslash");
+      await customer.page("/table-builder/compare", "Dasturxonlarni taqqoslash");
+      const moderation = "/admin/services?q=Zarafshon+tantanalar";
+      await admin.submit(moderation, ">Yashirish</button>", {});
+      assert.equal((await guest.request(listing)).status, 404);
+      await admin.submit(moderation, ">Tiklash</button>", {});
+      await guest.page(listing, "Zarafshon");
+      console.info("Safe media upload, private covers, service packages, ready menus, comparison routes, and moderation passed.");
     }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {

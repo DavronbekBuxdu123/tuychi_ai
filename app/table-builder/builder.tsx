@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
+import { toast } from "sonner";
 import { useState } from "react";
 import { formatUzs } from "../../lib/currency";
 import { cateringTotals, cloths, tablePoint, type Cloth, type Design, type Food, type Portion, type Shape } from "../../lib/catering-core";
@@ -16,13 +19,20 @@ export type Saved = {
   id: string; name: string; eventId: string | null; design: Design;
   guests: number; budget: number; selection: Portion[];
 };
-type Props = { catalog: Food[]; events: { id: string; name: string; guests: number }[]; editable: boolean; saved?: Saved; locked?: boolean };
+type Props = { catalog: Food[]; events: { id: string; name: string; guests: number }[]; editable: boolean; saved?: Saved; locked?: boolean; preset?: Portion[] };
 
-export function Builder({ catalog, events, editable, saved, locked }: Props) {
+export function Builder({ catalog, events, editable, saved, locked, preset }: Props) {
   const [design, setDesign] = useState<Design>(saved?.design ?? { shape: "ROUND", seats: 10, cloth: "IVORY", centerpiece: true, rotation: 0 });
   const [guests, setGuests] = useState(saved?.guests ?? 200);
   const [budget, setBudget] = useState(saved?.budget ?? 45_000_000);
-  const [selection, setSelection] = useState<Portion[]>(saved?.selection ?? []);
+  const [portionStore] = useState(() => createStore<{
+    selection: Portion[]; setSelection: (change: (previous: Portion[]) => Portion[]) => void;
+  }>((set) => ({
+    selection: saved?.selection ?? preset ?? [],
+    setSelection: (change) => set((state) => ({ selection: change(state.selection) })),
+  })));
+  const selection = useStore(portionStore, (state) => state.selection);
+  const setSelection = useStore(portionStore, (state) => state.setSelection);
   const [show3D, setShow3D] = useState(false);
   const [top, setTop] = useState(false);
   const [reset, setReset] = useState(0);
@@ -109,7 +119,7 @@ export function Builder({ catalog, events, editable, saved, locked }: Props) {
           <label className="field mt-3">Tadbir davomiyligi (soat)<input type="number" min={1} max={24} value={hours} onChange={(event) => setHours(Math.max(1, Math.min(24, Number(event.target.value))))} /></label>
           {suggestions.length ? <ul className="mt-3 space-y-2">{suggestions.map((tip) => <li key={tip.itemId} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <div>{tip.name}: {tip.current} → {tip.target} dona/stol. {tip.savings > 0 ? `${formatUzs(tip.savings)} taxminiy tejash` : "Porsiya yetishmasligi mumkin."}</div>
-            <button type="button" className="view-button" onClick={() => adjust(tip.itemId, tip.target - tip.current)}>Qo‘llash</button>
+            <button type="button" className="view-button" onClick={() => { adjust(tip.itemId, tip.target - tip.current); toast.success("Tavsiya bajarildi."); }}>Qo‘llash</button>
           </li>)}</ul> : <p className="mt-3 text-sm">Tanlangan miqdorlar hisobga mos.</p>}
         </details>}
         {locked && <p className="mt-3 text-sm">Dasturxon hamkorga yuborilgan. Yangi tarkibni nusxa sifatida saqlang.</p>}

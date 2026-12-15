@@ -8,7 +8,7 @@ export default async function AssistantPage() {
   const user = await requireRole("CUSTOMER");
   const events = await listEvents(user.id);
   return <AccountShell title="Tadbir yordamchisi" name={user.name}>
-    <p className="mt-4 text-sm text-bronze">Mahalliy demo yordamchi · Byudjet, bron, dasturxon va tayyorgarlik savollari</p>
+    <p className="mt-4 text-sm text-bronze">{process.env.GROQ_API_KEY ? "Tadbir ma’lumotlari va Groq tavsiyalari" : "Mahalliy demo yordamchi"} · Byudjet, bron, dasturxon va tayyorgarlik savollari</p>
     {events.length ? <AssistantForm events={events.map(({ id, name }) => ({ id, name }))} /> : <Link href="/dashboard/events" className="primary-button mt-6">Tadbir yaratish</Link>}
   </AccountShell>;
 }

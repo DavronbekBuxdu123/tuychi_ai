@@ -9,6 +9,7 @@ import { requireRole } from "../lib/current-user";
 import { db } from "../lib/db";
 import { eventScope } from "../lib/events";
 import { tashkentDate } from "../lib/event-budget";
+import { readPhoto } from "../lib/upload";
 import { consumeLimit } from "../lib/login-limit";
 import type { Prisma } from "../generated/prisma/client";
 
@@ -37,7 +38,12 @@ export async function saveTask(eventId: string, taskId: string | null, form: For
     const event = await editableEvent(tx, eventId, user.id);
     if (assigneeId && event.ownerId !== assigneeId && !(await tx.eventMember.count({ where: { eventId, userId: assigneeId } }))) notFound();
     const data = { ...fields, dueAt, assigneeId: assigneeId || null, done };
-    if (!taskId) await tx.eventTask.create({ data: { ...data, eventId } });
+    if (!taskId) {
+      await tx.eventTask.create({ data: { ...data, eventId } });
+      if (dueAt && assigneeId) await tx.notification.create({ data: {
+        userId: assigneeId, title: "Yangi vazifa va muddat", body: fields.title, path: coordinationPath(eventId),
+      } });
+    }
     else if (!(await tx.eventTask.updateMany({ where: { id: taskId, eventId }, data })).count) notFound();
   });
   revalidatePath(coordinationPath(eventId));
@@ -105,12 +111,19 @@ export async function saveInvitation(eventId: string, form: FormData) {
   const startsAt = parsed.success ? tashkentDate(parsed.data.startsAt) : null;
   if (!parsed.success || !startsAt) redirect(`${coordinationPath(eventId)}?error=invitation`);
   const { title, hosts, address, message, template, accent } = parsed.data;
+  let photo;
+  try {
+    photo = await readPhoto(form.get("cover"));
+  } catch {
+    redirect(`${coordinationPath(eventId)}?error=invitation`);
+  }
   const data = { title, hosts, address, message, template, accent, startsAt, isPublic: form.get("isPublic") === "yes" };
 
   await db.$transaction(async (tx) => {
     await editableEvent(tx, eventId, user.id);
+    const cover = photo ? await tx.mediaAsset.create({ data: { ...photo, ownerId: user.id }, select: { id: true } }) : null;
     await tx.digitalInvitation.upsert({
-      where: { eventId }, create: { ...data, eventId, token: randomBytes(24).toString("base64url") }, update: data,
+      where: { eventId }, create: { ...data, eventId, token: randomBytes(24).toString("base64url"), coverId: cover?.id }, update: { ...data, ...(cover ? { coverId: cover.id } : {}) },
     });
   });
   revalidatePath(coordinationPath(eventId));

@@ -62,3 +62,9 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Added campaign scheduling and approval, sponsored placements and deduplicated impression/click analytics. Added configurable tariff and commission amounts and a simulated monthly business subscription.
 - Added budget and business analytics charts plus homepage links for the verified core flows.
 - Migration 010 applied to the local database. ESLint, typecheck, 19 automated tests, production build, and isolated production smoke passed. The full smoke test verified checkout stock and receipt, ad approval and tracking, tariffs, and subscription activation as well as previous flows.
+
+## Release checkpoint recovered
+
+- The previous session stopped after the release smoke test passed on port 3006. Migration 011 and release source were present locally, while Git HEAD remained at 3cc58fe.
+- Preserved the recovered functionality: validated media uploads and private invitation covers, service packages, catering presets, business profiles, catalog moderation, AI plan and table comparisons, and the demo walkthrough.
+- Re-ran ESLint, TypeScript, all 20 automated tests, and the production build. Applied all 11 migrations and ran the seed twice against a fresh isolated SQLite file. The complete release smoke suite passed on port 3011.

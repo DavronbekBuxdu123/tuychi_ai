@@ -3,6 +3,7 @@ import { db } from "../lib/db";
 import { seedDemoAccounts } from "./demo-accounts";
 import { demoCatering } from "./catering-catalog";
 import { seedCommunity } from "./demo-community";
+import { seedReleaseContent } from "./demo-release";
 import { seedCommerce } from "./demo-commerce";
 import { demoVendors } from "./demo-vendors";
 
@@ -138,6 +139,7 @@ async function seed() {
   await seedDemoAccounts();
   await seedCommunity();
   await seedCommerce();
+  await seedReleaseContent();
 }
 
 seed()

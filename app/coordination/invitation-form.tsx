@@ -24,6 +24,7 @@ export async function InvitationForm({ eventId, eventName, start, invitation, re
         <label className="field">Manzil<input name="address" defaultValue={invitation?.address} maxLength={240} required /></label>
         <label className="field">Rang<input type="color" name="accent" defaultValue={invitation?.accent ?? "#89500a"} /></label>
         <label className="field sm:col-span-2">Taklif matni<textarea name="message" maxLength={800} defaultValue={invitation?.message} required /></label>
+        <label className="field sm:col-span-2">Muqova rasmi (850 KB gacha)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="isPublic" value="yes" defaultChecked={invitation?.isPublic ?? true} /> Ochiq havolani yoqish</label>
         <button className="primary-button justify-self-start" type="submit">Taklifnomani saqlash</button>
       </form>}
