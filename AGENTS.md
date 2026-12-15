@@ -19,4 +19,4 @@ Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEM
 
 ## Current repository stage
 
-Phase 0 establishes local Git, product references, and continuity documents. Phase 1 starts the application scaffold.
+Phase 1A adds the application scaffold and first catalog migration. Phase 1B completes dependency, migration, seed, and startup verification. Phase 2 implements accounts and marketplace functionality.

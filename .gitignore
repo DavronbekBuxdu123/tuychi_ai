@@ -26,3 +26,6 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 npm-debug.log*
+
+generated/
+next-env.d.ts

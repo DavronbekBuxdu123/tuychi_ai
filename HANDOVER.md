@@ -2,74 +2,73 @@
 
 ## Current architecture
 
-Phase 0 is the repository baseline. The root contains the [agent instructions](AGENTS.md), [implementation plan](IMPLEMENTATION_PLAN.md), [progress log](PROGRESS.md), [product brief](PRODUCT_BRIEF.md), [design reference](tuychi.jpg), and Git ignore rules. There is no application runtime or dependency manifest yet.
+Phase 1A supplies the Next.js App Router scaffold, TypeScript configuration, Tailwind theme, and a server side Prisma client factory. The root page provides the Uzbek Latin application shell. Product scope and visual direction are in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md) and [tuychi.jpg](tuychi.jpg).
 
 ## Completed features
 
-- Local Git baseline and a workflow for one commit per completed implementation phase.
-- Product and design references available directly from the checkout.
-- Ignore rules for local configuration, common private key formats, SQLite database files, and generated outputs.
+- Local Git and continuity documents.
+- Initial catalog schema and tested SQLite migration.
+- npm commands and local environment template.
+- Dependency free test suite for the first migration and database configuration.
 
 ## Partially implemented features
 
-None. Application implementation starts in Phase 1.
+- Next.js scaffold and catalog seed source are in place. Package installation and integrated verification are in progress.
+- The home page is a shell. Database browsing, search, service details, and authentication are part of Phase 2.
 
 ## Remaining tasks in priority order
 
-1. P0: establish Next.js with TypeScript and Tailwind, Prisma/SQLite, local scripts, migrations, seed, and an environment template.
-2. P0: implement authentication, role permissions, the landing page, marketplace search, and service details.
-3. P0: connect events, AI planning and assistance, budgets, booking, simulated payments, role dashboards, and interactive catering.
-4. P1: implement food waste optimization, guest coordination, invitations and RSVP, checklist and timeline, Sarpo, comparison, favorites, and notifications.
-5. P2: implement product orders, advertising, subscriptions, advanced analytics, and additional localization. Verify the full demo flow.
+1. Complete dependency installation and lockfile generation. Verify Prisma migration and seeding, startup, lint, typecheck, and build.
+2. Implement account registration, Auth.js sessions, server side role checks, homepage, marketplace filters, and service details.
+3. Deliver events, AI planner and assistant, budgets, availability, booking, simulated payments, dashboards, and 3D catering. Stabilize the connected P0 demo.
+4. Implement food waste optimization, guest coordination, digital invitations and RSVP, checklist, timeline, Sarpo, comparison, favorites, and notifications.
+5. Implement product ordering, advertising, monetization, analytics expansion, and localization. Verify the full demonstration.
 
 ## Known bugs and technical limitations
 
-No runtime bugs can be assessed at this stage because there is no runnable application. No package compatibility, browser behavior, database migration, or AI integration has been verified.
+The npm registry is responding slowly on this machine. Until dependencies install and the lockfile is present, use the independent test command below. The fixture is fictional and the seed has yet to be verified with Prisma. There are no accounts, live AI calls, or application API routes at this checkpoint.
 
 ## Architectural decisions
 
-- Proposed runtime: modular Next.js App Router with TypeScript. Route Handlers and Server Actions will call shared server modules for validation, authorization, and business logic.
-- Prisma will manage persistent SQLite using forward migrations. Use portable data types and constraints to support a later PostgreSQL migration. Store money as integer UZS.
-- Use Uzbek Latin and UZS by default, starting with Bukhara. Use the attached gold, cream, white, and black visual direction.
-- Keep Groq credentials server side and provide a deterministic planner when live AI is unavailable. Load 3D catering on demand and include a 2D fallback.
-- Persist simulated payments and link each successful payment once to the corresponding order and budget. Enforce availability and ownership in server operations.
+- The Next.js App Router serves public and role specific pages. Shared server modules own data access, validation, permissions, and business logic.
+- Use Prisma and persistent SQLite with forward migrations and integer UZS. Preserve custom SQL checks when later migrations rebuild a table.
+- Seed stable keys with empty updates to preserve existing user and demo records. Never track real configuration, credentials, or database files.
+- Planned: Groq with a deterministic fallback, lazy loaded WebGL with a 2D fallback, transactional booking confirmation, and one successful simulated payment per order.
 
 ## Database and API structure
 
-**Current:** no SQLite file, Prisma schema, migrations, seed script, or API routes. There were no preexisting records in the workspace.
-
-**Planned:** the Prisma schema and migration history will live under `prisma/`. Core domains include users and role memberships, businesses and catalog, regions and categories, events and tasks, bookable resources and bookings, budget and payments, AI plans, catering configurations, and invitations and guests. The product brief contains the full entity inventory. App Router pages will serve public and role dashboards. Server actions will handle authenticated form mutations; API paths and payloads will be recorded here as they are implemented.
+- `prisma/schema.prisma` models Region → District → Service, Category → Service, BusinessProfile → Service, and nested categories.
+- `prisma/migrations/20261215000100_catalog_foundation/migration.sql` establishes catalog tables and constraints.
+- `prisma/seed.ts` and `prisma/demo-vendors.ts` contain the fictional Bukhara catalog. The seed preserves an existing row with the same key.
+- `lib/db.ts` creates a Prisma connection using `DATABASE_URL` or `file:./prisma/dev.db`.
+- `/` is the only current page. No HTTP API routes are registered.
 
 ## Exact startup and testing commands
 
-There is no startup or application test command in Phase 0. To inspect the committed baseline in PowerShell:
+Run in PowerShell from the repository root. The verified command is:
 
 ~~~powershell
-Set-Location -LiteralPath 'D:/tuychi'
-git status --short --branch
-git log -1 --oneline
-git show --check --oneline HEAD
-node --version
-npm.cmd --version
+npm.cmd test
 ~~~
 
-Phase 1 targets the following command interface. These scripts must be implemented and verified before use:
+After dependency installation completes, verify this workflow:
 
 ~~~powershell
 npm.cmd ci
-Copy-Item -LiteralPath '.env.example' -Destination '.env' -ErrorAction Stop
+if (!(Test-Path -LiteralPath '.env')) {
+    Copy-Item -LiteralPath '.env.example' -Destination '.env'
+}
 npm.cmd run db:init
 npm.cmd run db:seed
 npm.cmd run dev
 npm.cmd run lint
 npm.cmd run typecheck
-npm.cmd test
 npm.cmd run build
 npm.cmd run start
 ~~~
 
-Copy the template only when creating a new local environment. Use the development server at `http://localhost:3000` once Phase 1 is ready. Phase 1 should also add `npm.cmd run db:migrate` for subsequent schema updates.
+Use http://localhost:3000 for local smoke testing. Run verification commands in another shell while the server is running. Use `npm.cmd run db:migrate -- --name change_description` to author later migrations against a development database.
 
 ## Next implementation step
 
-Create the Next.js App Router scaffold inside the existing root, preserving the Git history and continuity files. Pin compatible dependencies in a lockfile, define the command interface above, and add the first Prisma migration and repeatable demo seed. Verify startup and checks, update the continuity files, and commit Phase 1.
+Finish npm installation, verify the migration and repeatable seed against an isolated SQLite database, and smoke test development and production startup. Then finish the public marketplace and account workflows.

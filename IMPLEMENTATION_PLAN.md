@@ -5,7 +5,7 @@
 | Priority | Phase | Status | Completion criteria |
 | --- | --- | --- | --- |
 | Foundation | 0. Repository and continuity | Complete | Local Git initialized, product references and continuity documents committed, empty application and data state recorded. |
-| P0 | 1. App and data foundation | Next | Next.js App Router scaffold with TypeScript and Tailwind. Add lockfile, local scripts, Uzbek Latin interface shell, Prisma/SQLite migration, repeatable seed with fictional records, and environment template. Document commands and verify a clean local launch. |
+| P0 | 1. App and data foundation | In progress | Next.js App Router scaffold with TypeScript and Tailwind. Add lockfile, local scripts, Uzbek Latin interface shell, Prisma/SQLite migration, repeatable seed with fictional records, and environment template. Document commands and verify a clean local launch. |
 | P0 | 2. Accounts and marketplace | Pending | Auth.js registration and sessions, server authorization for customer/business/admin, public homepage, database backed service search and detail pages, and verified listing filters. |
 | P0 | 3. Events, AI, and budgets | Pending | Event creation and member permissions, budget tracking with integer UZS, AI planner with three strategies, context aware assistant, Groq integration and deterministic fallback, validated recommendations, and plan persistence. |
 | P0 | 4. Booking, payment, and dashboards | Pending | Resource availability, transactional confirmation and overlap protection, simulated payments with duplicate prevention, budget synchronization, role dashboards, and core admin management. |

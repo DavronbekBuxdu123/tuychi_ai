@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #fcf6ed;
+  --color-bronze: #89500a;
+  --color-champagne: #f2c45c;
+  --color-ink: #191614;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
