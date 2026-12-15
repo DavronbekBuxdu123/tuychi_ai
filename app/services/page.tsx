@@ -26,7 +26,10 @@ export default async function ServicesPage({ searchParams }: Props) {
         <label className="field">Eng kam narx <input type="number" min={0} max={2147483647} name="min" defaultValue={filters.min} /></label>
         <label className="field">Eng yuqori narx <input type="number" min={0} max={2147483647} name="max" defaultValue={filters.max} /></label>
         <label className="field">Kamida nechta mehmon <input type="number" min={1} max={100000} name="capacity" defaultValue={filters.capacity} /></label>
-        <label className="field">Saralash <select name="sort" defaultValue={filters.sort}><option value="featured">Yangi e’lonlar</option><option value="price-asc">Arzonidan boshlab</option><option value="price-desc">Qimmatidan boshlab</option></select></label>
+        <label className="field">Saralash <select name="sort" defaultValue={filters.sort}><option value="featured">Yangi e’lonlar</option><option value="price-asc">Arzonidan boshlab</option><option value="price-desc">Qimmatidan boshlab</option><option value="rating">Reyting</option></select></label>
+        <label className="field">Eng kam reyting<select name="rating" defaultValue={filters.rating ?? 0}><option value={0}>Barcha reytinglar</option>{[3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating}+</option>)}</select></label>
+        <label className="field">Bo‘sh vaqt boshlanishi<input type="datetime-local" name="from" defaultValue={filters.from} /></label>
+        <label className="field">Bo‘sh vaqt tugashi<input type="datetime-local" name="to" defaultValue={filters.to} /></label>
         <div className="flex flex-wrap items-end gap-4 sm:col-span-2">
           <button className="primary-button" type="submit">Qidirish</button>
           <Link href="/services" className="py-3 text-sm font-semibold text-bronze underline">Tozalash</Link>
@@ -34,9 +37,12 @@ export default async function ServicesPage({ searchParams }: Props) {
       </form>
       <p className="mb-4 mt-10 text-sm font-medium text-stone-700">{total} ta xizmat topildi</p>
       {services.length ? (
-        <section aria-label="Qidiruv natijalari" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => <ServiceCard key={service.id} service={service} />)}
-        </section>
+        <form action="/services/compare">
+          <div aria-label="Qidiruv natijalari" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((service) => <div className="flex flex-col" key={service.id}><ServiceCard service={service} /><label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="id" value={service.id} /> Taqqoslash uchun tanlash</label></div>)}
+          </div>
+          <button className="primary-button mt-4" type="submit">Tanlanganlarni taqqoslash</button>
+        </form>
       ) : <p className="rounded-3xl border border-bronze/15 p-8">Mos xizmat topilmadi. Qidiruv filtrlarini o‘zgartiring.</p>}
       {pageCount > 1 && (
         <nav className="mt-8 flex items-center justify-center gap-5 text-sm" aria-label="Natija sahifalari">

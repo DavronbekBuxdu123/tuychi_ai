@@ -1,8 +1,9 @@
 import type { Prisma } from "../generated/prisma/client";
+import { tashkentDate } from "./event-budget";
 import { db } from "./db";
 import type { CatalogFilters } from "./catalog-filters";
 
-const catalogInclude = {
+export const catalogInclude = {
   business: { select: { name: true, isDemo: true } },
   category: { select: { name: true } },
   district: { select: { name: true, region: { select: { name: true } } } },
@@ -21,7 +22,16 @@ export async function catalogOptions() {
 export async function searchCatalog(filters: CatalogFilters) {
   const keyword = filters.q.toLowerCase();
   const slugKeyword = keyword.replace(/‘/g, "").replace(/\s+/g, "-");
+  const from = tashkentDate(filters.from);
+  const to = tashkentDate(filters.to);
+  const range = from && to && to > from ? { startsAt: { lt: to }, endsAt: { gt: from } } : null;
   const where: Prisma.ServiceWhereInput = {
+    ratingAverage: filters.rating ? { gte: filters.rating } : undefined,
+    resources: range ? { some: {
+      isActive: true,
+      bookings: { none: { ...range, status: { in: ["CONFIRMED", "COMPLETED"] } } },
+      blocks: { none: range },
+    } } : undefined,
     isPublished: true,
     business: { status: "APPROVED" },
     ...(keyword ? {
@@ -43,7 +53,7 @@ export async function searchCatalog(filters: CatalogFilters) {
   const orderBy: Prisma.ServiceOrderByWithRelationInput[] = [
     filters.sort === "price-asc" ? { priceUzs: "asc" }
       : filters.sort === "price-desc" ? { priceUzs: "desc" }
-      : { createdAt: "desc" },
+      : filters.sort === "rating" ? { ratingAverage: "desc" } : { createdAt: "desc" },
     { slug: "asc" },
   ];
   const pageSize = 12;

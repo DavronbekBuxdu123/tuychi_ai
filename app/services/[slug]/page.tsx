@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { currentUser } from "../../../lib/current-user";
+import { db } from "../../../lib/db";
+import { setFavorite } from "../../community-actions";
 import { BookingPanel } from "../../booking-panel";
 import { ServiceCard } from "../../catalog-components";
 import { relatedServices, serviceDetails } from "../../../lib/catalog";
@@ -11,7 +14,13 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   const [{ slug }, { error }] = await Promise.all([params, searchParams]);
   const service = await serviceDetails(slug);
   if (!service) notFound();
-  const related = await relatedServices(service);
+  const [related, user, reviews] = await Promise.all([
+    relatedServices(service), currentUser(),
+    db.review.findMany({ where: { serviceId: service.id, status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 12 }),
+  ]);
+  const favorite = user?.role === "CUSTOMER" && await db.favorite.findUnique({
+    where: { userId_serviceId: { userId: user.id, serviceId: service.id } },
+  });
 
   return (
     <main className="page-width py-12 sm:py-16">
@@ -27,6 +36,8 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
           {service.capacity && <div><dt className="text-sm text-stone-600">Sig‘imi</dt><dd className="mt-1 font-semibold">{service.capacity} mehmon</dd></div>}
         </dl>
       </article>
+      {user?.role === "CUSTOMER" && <form action={setFavorite.bind(null, service.slug, !favorite)}><button className="primary-button" type="submit">{favorite ? "Saralanganlardan olib tashlash" : "Saralanganlarga qo‘shish"}</button></form>}
+      {reviews.length > 0 && <section className="my-6 rounded-3xl border border-bronze/15 bg-white p-6"><h2 className="font-serif text-3xl">Sharhlar · {service.ratingAverage.toFixed(1)}/5</h2><ul className="mt-3 divide-y divide-stone-200">{reviews.map((review) => <li className="py-3" key={review.id}><p className="font-bold">{review.rating}/5 {review.isDemo && "· Demo sharh"}</p><p className="mt-1">{review.comment}</p></li>)}</ul></section>}
       <BookingPanel serviceId={service.id} slug={service.slug} error={error} />
       {related.length > 0 && <section><h2 className="mb-5 font-serif text-3xl">O‘xshash xizmatlar</h2><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{related.map((item) => <ServiceCard key={item.id} service={item} />)}</div></section>}
     </main>

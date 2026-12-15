@@ -11,7 +11,14 @@ import { tashkentDate } from "../lib/event-budget";
 export async function businessStatus(id: string, status: "APPROVED" | "REJECTED" | "SUSPENDED") {
   await requireRole("ADMIN");
   if (!["APPROVED", "REJECTED", "SUSPENDED"].includes(status)) notFound();
-  await db.businessProfile.update({ where: { id }, data: { status } });
+  await db.$transaction(async (tx) => {
+    const business = await tx.businessProfile.update({ where: { id }, data: { status } });
+    if (business.ownerId) await tx.notification.create({ data: {
+      userId: business.ownerId, title: "Hamkor hisobi",
+      body: status === "APPROVED" ? "Hisob tasdiqlandi." : status === "REJECTED" ? "Ariza rad etildi." : "Hisob vaqtincha to‘xtatildi.",
+      path: "/business",
+    } });
+  });
   revalidatePath("/admin");
   revalidatePath("/services");
 }

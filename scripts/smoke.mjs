@@ -197,6 +197,23 @@ if (process.argv.includes("--write")) {
       await customer.page(coordination, "Smoke tashrifchi");
       console.info("AI checklist, seating, timeline, QR invitation, public data separation, and RSVP passed.");
     }
+    if (process.argv.includes("--community")) {
+      await guest.page("/services?rating=5", "Zarafshon");
+      await guest.page("/customs?region=buxoro", "Hududiy urf-odatlar");
+      const listing = "/services/demo-zarafshon-zali";
+      await customer.submit(listing, "Saralanganlarga qo‘shish", {});
+      await customer.page("/dashboard/favorites", "Zarafshon");
+      const compare = db.prepare("SELECT id FROM Service WHERE slug IN ('demo-zarafshon-zali','demo-karvon-foto') ORDER BY slug").all();
+      await guest.page(`/services/compare?id=${compare[0].id}&id=${compare[1].id}`, "Taqqoslash".toLowerCase());
+      await customer.page("/dashboard/notifications", "Bron tasdiqlandi");
+      const sarpo = event.pathname + "/sarpo";
+      await customer.submit(sarpo, "Sarpo qo‘shish", { name: "Smoke sarpo", priceUzs: 400_000, side: "BRIDE" });
+      await customer.page(sarpo, "Smoke sarpo");
+      await customer.submit(sarpo, "Olindi deb belgilash", {});
+      assert.equal(db.prepare("SELECT purchased FROM SarpoItem WHERE name = 'Smoke sarpo' ORDER BY createdAt DESC LIMIT 1").get().purchased, 1);
+      await admin.page("/admin/reviews", "Demo");
+      console.info("Rating filter, comparison, favorites, notifications, customs, reviews and Sarpo passed.");
+    }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {
     db.close();

@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Region {
+  customs RegionalCustom[]
   id        String     @id @default(cuid())
   slug      String     @unique
   name      String
@@ -64,6 +65,10 @@ enum PricingUnit {
 }
 
 model Service {
+  favorites Favorite[]
+  reviews Review[]
+  ratingAverage Float @default(0)
+  ratingCount Int @default(0)
   id          String          @id @default(cuid())
   slug        String          @unique
   name        String
@@ -86,6 +91,7 @@ model Service {
   @@index([businessId])
   @@index([categoryId, isPublished])
   @@index([districtId, isPublished])
+  @@index([isPublished, ratingAverage])
 }
 
 enum Role {
@@ -102,6 +108,9 @@ enum BusinessStatus {
 }
 
 model User {
+  favorites Favorite[]
+  reviews Review[]
+  notifications Notification[]
   tasks EventTask[]
   id           String           @id @default(cuid())
   email        String           @unique
@@ -163,6 +172,7 @@ enum ExpenseSource {
 }
 
 model Event {
+  sarpo SarpoList?
   tasks EventTask[]
   timeline EventTimelineItem[]
   guestList Guest[]
@@ -318,6 +328,7 @@ model Booking {
 }
 
 model Order {
+  review Review?
   id         String @id @default(cuid())
   bookingId  String @unique
   totalUzs   Int
@@ -542,4 +553,78 @@ model EventInvitation {
   event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@index([eventId, email])
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Favorite {
+  userId    String
+  serviceId String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId, serviceId])
+}
+
+model Review {
+  id        String @id @default(cuid())
+  serviceId String
+  userId    String?
+  orderId   String? @unique
+  rating    Int
+  comment   String
+  status    ReviewStatus @default(PENDING)
+  isDemo    Boolean @default(false)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  user      User? @relation(fields: [userId], references: [id])
+  order     Order? @relation(fields: [orderId], references: [id])
+  createdAt DateTime @default(now())
+  @@index([serviceId, status])
+}
+
+model Notification {
+  id        String @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  path      String?
+  readAt    DateTime?
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model RegionalCustom {
+  id        String @id @default(cuid())
+  slug      String @unique
+  regionId  String
+  title     String
+  ceremony  String
+  detail    String
+  isDemo    Boolean @default(true)
+  region    Region @relation(fields: [regionId], references: [id])
+  @@index([regionId])
+}
+
+model SarpoList {
+  id      String @id @default(cuid())
+  eventId String @unique
+  event   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  items   SarpoItem[]
+}
+
+model SarpoItem {
+  id        String @id @default(cuid())
+  listId    String
+  name      String
+  priceUzs  Int
+  side      ExpenseSide
+  purchased Boolean @default(false)
+  list      SarpoList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([listId])
 }

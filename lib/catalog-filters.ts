@@ -23,8 +23,11 @@ export function catalogFilters(query: Query) {
     category: single(query, "category").slice(0, 80),
     min: minimum !== undefined && maximum !== undefined ? Math.min(minimum, maximum) : minimum,
     max: minimum !== undefined && maximum !== undefined ? Math.max(minimum, maximum) : maximum,
+    rating: integer(single(query, "rating"), 5),
+    from: single(query, "from").slice(0, 16),
+    to: single(query, "to").slice(0, 16),
     capacity: integer(single(query, "capacity"), 100_000),
-    sort: sort === "price-asc" || sort === "price-desc" ? sort : "featured",
+    sort: sort === "price-asc" || sort === "price-desc" || sort === "rating" ? sort : "featured",
     page: Math.max(1, integer(single(query, "page"), 1000) ?? 1),
   };
 }

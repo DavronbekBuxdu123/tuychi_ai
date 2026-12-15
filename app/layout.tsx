@@ -26,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </div>
         </header>
         {children}
-        <footer className="border-t border-bronze/15"><div className="page-width py-8 text-sm font-semibold text-bronze">To‘ychi AI · Buxoro, O‘zbekiston</div></footer>
+        <footer className="border-t border-bronze/15"><div className="page-width flex flex-wrap justify-between gap-3 py-8 text-sm font-semibold text-bronze"><span>To‘ychi AI · Buxoro, O‘zbekiston</span><Link className="underline" href="/customs">Hududiy urf-odatlar</Link></div></footer>
       </body>
     </html>
   );

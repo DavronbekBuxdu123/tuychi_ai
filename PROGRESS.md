@@ -48,3 +48,10 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Applied migration 008 to the existing local database. Added tasks, timeline, guest lists and seating with a capacity constraint, three digital invitation templates, QR, public RSVP, and email-bound family invitation links.
 - Applying an AI plan now creates checklist tasks and planned expenses atomically. The public invitation queries only explicitly published fields.
 - ESLint, typecheck, production build, and 18 automated tests passed. The isolated production test verified the AI checklist, guest seating and timeline forms, QR image, reservation of private event fields, and RSVP persistence along with the previous full flow.
+
+## Marketplace and regional extensions
+
+- Added date range and rating filters, service comparison, per account favorites, approved public reviews, administrator review moderation, and database backed notifications.
+- Added regional custom cards clearly marked as demo guidance and event scoped Sarpo lists with side, price, and purchase state.
+- Applied migration 009 to the existing SQLite database. ESLint, typecheck, 18 automated tests, and production build passed.
+- Isolated production smoke confirmed favorites, rating filter, comparison, notification delivery, demo reviews, customs, and Sarpo creation and purchase state. Previous core, catering, and coordination flows still pass.

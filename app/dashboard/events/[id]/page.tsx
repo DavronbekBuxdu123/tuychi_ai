@@ -28,6 +28,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       <p className="mt-4 text-stone-700">{eventTypes[event.type]} · {event.district?.name ?? event.region.name} · {event.guests} mehmon · {formatEventDate(event.startsAt)}</p>
       <Link className="mt-3 inline-block text-sm font-semibold text-bronze underline" href="/dashboard/events">Tadbirlarimga qaytish</Link>
       <Link className="ml-4 mt-3 inline-block text-sm font-semibold text-bronze underline" href={`/dashboard/events/${event.id}/coordination`}>Vazifalar, mehmonlar va taklifnoma</Link>
+      {(event.type === "WEDDING" || event.type === "ENGAGEMENT") && <Link href={`/dashboard/events/${event.id}/sarpo`} className="ml-4 inline-block text-sm font-semibold text-bronze underline">Sarpo</Link>}
       <section className="mt-8"><h2 className="font-serif text-3xl">Byudjet</h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{amounts.map(([label, amount]) => <div key={label} className="rounded-2xl border border-bronze/15 bg-white p-4"><dt className="text-sm text-stone-700">{label}</dt><dd className="mt-1 font-bold">{formatUzs(amount)}</dd></div>)}</dl>
       </section>

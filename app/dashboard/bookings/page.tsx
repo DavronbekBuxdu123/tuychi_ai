@@ -6,6 +6,7 @@ import { formatEventDate } from "../../../lib/event-budget";
 import { formatUzs } from "../../../lib/currency";
 import { bookingStatuses, paymentMethods } from "../../../lib/booking-core";
 import { cancelBooking, simulatePayment } from "../../booking-actions";
+import { reviewService } from "../../community-actions";
 import { AccountShell } from "../../account-shell";
 
 export default async function CustomerBookings({ searchParams }: { searchParams: Promise<{ receipt?: string; error?: string }> }) {
@@ -14,7 +15,7 @@ export default async function CustomerBookings({ searchParams }: { searchParams:
   const [bookings, payment] = await Promise.all([
     db.booking.findMany({
       where: { event: eventScope(user.id) }, orderBy: { createdAt: "desc" },
-      include: { event: { select: { id: true, name: true, ownerId: true, members: { where: { userId: user.id }, select: { role: true } } } }, resource: { include: { service: { select: { name: true, slug: true } } } }, order: true },
+      include: { event: { select: { id: true, name: true, ownerId: true, members: { where: { userId: user.id }, select: { role: true } } } }, resource: { include: { service: { select: { name: true, slug: true } } } }, order: { include: { review: { select: { status: true } } } } },
     }),
     receipt ? db.payment.findFirst({ where: { id: receipt, order: { booking: { event: eventScope(user.id) } } } }) : null,
   ]);
@@ -36,6 +37,10 @@ export default async function CustomerBookings({ searchParams }: { searchParams:
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirmation" value="yes" required /> Demo to‘lovni tasdiqlayman</label>
           <button className="primary-button justify-self-start" type="submit">Demo to‘lov</button>
         </form>}
+        {booking.status === "COMPLETED" && booking.order?.status === "PAID" && booking.event.ownerId === user.id && (
+          booking.order.review ? <p className="mt-3 text-sm">Sharh yuborilgan.</p> :
+          <form action={reviewService.bind(null, booking.order.id)} className="mt-4 grid max-w-md gap-3"><label className="field">Reyting<select name="rating" defaultValue={5}>{[5,4,3,2,1].map((rating) => <option key={rating}>{rating}</option>)}</select></label><label className="field">Sharh<textarea name="comment" minLength={3} maxLength={1100} required /></label><button type="submit" className="primary-button justify-self-start">Sharh yuborish</button></form>
+        )}
         {booking.order?.status === "PAID" && <p className="mt-3 font-semibold text-green-800">Demo to‘lov qabul qilindi</p>}
         {editable && (booking.status === "PENDING" || booking.status === "CONFIRMED") && booking.order?.status !== "PAID" && <form className="mt-3" action={cancelBooking.bind(null, booking.id)}><button type="submit" className="text-sm font-semibold text-red-800 underline">Bronni bekor qilish</button></form>}
       </article>;

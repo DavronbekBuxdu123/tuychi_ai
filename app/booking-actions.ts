@@ -33,7 +33,7 @@ export async function requestBooking(slug: string, form: FormData) {
         tx.event.findFirst({ where: { id: eventId, ...eventScope(user.id, true) } }),
         tx.bookableResource.findFirst({
           where: { id: resourceId, isActive: true, service: { slug, isPublished: true, business: { status: "APPROVED" } } },
-          include: { service: true },
+          include: { service: { include: { business: { select: { ownerId: true } } } } },
         }),
       ]);
       if (!event || !resource) notFound();
@@ -42,6 +42,9 @@ export async function requestBooking(slug: string, form: FormData) {
       const totalUzs = bookingTotal(resource.service.priceUzs, resource.service.pricingUnit, event.guests, startsAt, endsAt);
       if (!Number.isSafeInteger(totalUzs) || totalUzs > 2_147_483_647) redirect(`/services/${slug}?error=price`);
       await tx.booking.create({ data: { eventId, resourceId, startsAt, endsAt, totalUzs } });
+      if (resource.service.business.ownerId) await tx.notification.create({
+        data: { userId: resource.service.business.ownerId, title: "Yangi bron", body: resource.service.name, path: "/business/bookings" },
+      });
     });
   } catch (error) {
     if (error instanceof UnavailableSlot) redirect(`/services/${slug}?error=unavailable`);
@@ -57,7 +60,7 @@ export async function reviewBooking(bookingId: string, decision: "CONFIRMED" | "
     await db.$transaction(async (tx) => {
       const booking = await tx.booking.findFirst({
         where: { id: bookingId, status: "PENDING", resource: { service: { business: { ownerId: user.id, status: "APPROVED" } } } },
-        include: { resource: { include: { service: true } } },
+        include: { event: { select: { ownerId: true } }, resource: { include: { service: true } } },
       });
       if (!booking) notFound();
 
@@ -67,6 +70,10 @@ export async function reviewBooking(bookingId: string, decision: "CONFIRMED" | "
 
       const changed = await tx.booking.updateMany({ where: { id: booking.id, status: "PENDING" }, data: { status: decision } });
       if (!changed.count) notFound();
+      await tx.notification.create({ data: {
+        userId: booking.event.ownerId, title: decision === "CONFIRMED" ? "Bron tasdiqlandi" : "Bron rad etildi",
+        body: booking.resource.service.name, path: "/dashboard/bookings",
+      } });
       if (decision === "CONFIRMED") {
         await tx.order.create({ data: { bookingId: booking.id, totalUzs: booking.totalUzs } });
         if (booking.totalUzs > 0) {
@@ -103,6 +110,9 @@ export async function cancelBooking(bookingId: string) {
     await tx.booking.update({ where: { id: booking.id }, data: { status: "CANCELLED" } });
     if (booking.order) await tx.order.update({ where: { id: booking.order.id }, data: { status: "CANCELLED" } });
     await tx.expense.deleteMany({ where: { bookingId: booking.id, source: "BOOKING" } });
+    await tx.notification.create({ data: {
+      userId: user.id, title: "Bron bekor qilindi", body: "Tanlangan vaqt bo‘shatildi.", path: "/dashboard/bookings",
+    } });
   });
   revalidatePath("/dashboard/bookings");
 }
@@ -126,6 +136,10 @@ export async function simulatePayment(orderId: string, form: FormData) {
       if (!changed.count) notFound();
       await tx.expense.updateMany({ where: { bookingId: order.bookingId, source: "BOOKING" }, data: { status: "PAID" } });
     }
+    await tx.notification.create({ data: {
+      userId: user.id, title: "Demo to‘lov", body: result === "success" ? "To‘lov qabul qilindi." : "To‘lov muvaffaqiyatsiz.",
+      path: "/dashboard/bookings",
+    } });
     return tx.payment.create({ data: {
       orderId, method, amountUzs: order.totalUzs,
       reference: `DEMO-${randomUUID()}`,
@@ -133,4 +147,15 @@ export async function simulatePayment(orderId: string, form: FormData) {
     } });
   });
   redirect(`/dashboard/bookings?receipt=${payment.id}`);
+}
+
+export async function finishBooking(id: string) {
+  const user = await requireRole("BUSINESS");
+  const result = await db.booking.updateMany({
+    where: { id, status: "CONFIRMED", endsAt: { lte: new Date() }, order: { status: "PAID" }, resource: { service: { business: { ownerId: user.id } } } },
+    data: { status: "COMPLETED" },
+  });
+  if (!result.count) notFound();
+  revalidatePath("/business/bookings");
+  revalidatePath("/dashboard/bookings");
 }
