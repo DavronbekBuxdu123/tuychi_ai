@@ -1,10 +1,57 @@
-# To‘ychi AI
+<div align="center">
+  <img src="public/images/tuychi-mark.webp" width="120" alt="To‘ychi AI logotipi" />
+  <h1>To‘ychi AI</h1>
+  <p><strong>To‘y va tadbirlarni rejalashtirish, xizmatlarni tanlash va bron qilish platformasi</strong></p>
+  <p>Buxorodan boshlangan o‘zbekcha loyiha</p>
+  <p>
+    <a href="https://tuychiai.vercel.app/"><strong>Jonli saytni ochish</strong></a> ·
+    <a href="https://tuychiai.vercel.app/table-builder"><strong>3D dasturxonni sinash</strong></a> ·
+    <a href="docs/Toychi-AI-Hackathon.mp4"><strong>2 daqiqalik video</strong></a>
+  </p>
+</div>
 
-O‘zbek tilida tadbir rejalashtirish, xizmat qidirish, bron, byudjet va dasturxon platformasi. Joriy holat [HANDOVER.md](HANDOVER.md) faylida.
+## To‘ychi AI qanday muammoni hal qiladi?
+
+200 kishilik to‘y rejalashtirayotgan oila zal, fotograf va katering takliflarini turli joylardan yig‘adi. Narxlarni solishtirish va byudjetni yangilab borish ham vaqt oladi. To‘ychi AI xizmat qidirish, tavsiyalar olish, bron yuborish va xarajatlarni kuzatishni bitta tadbirga bog‘laydi.
+
+## Platforma nimalarni bajaradi?
+
+| Imkoniyat | Saytda qanday ishlaydi |
+| --- | --- |
+| **Xizmatlar katalogi** | Hudud, narx, sig‘im va bo‘sh vaqt bo‘yicha qidiruv. To‘yxona, musiqa, dekor, foto, transport va boshqa toifalardagi xizmatlarni taqqoslash mumkin. |
+| **AI rejalashtiruvchi** | Tadbir matnidan hudud, mehmonlar soni va byudjetni aniqlaydi. Katalogdagi mos xizmatlar, taxminiy xarajatlar va tayyorgarlik vazifalarini tavsiya qiladi. |
+| **Bron va byudjet** | Mijoz bron yuboradi, hamkor uni tasdiqlaydi. Bron xarajati tadbir byudjetida ko‘rinadi. Click va Payme oqimlari simulyatsiya rejimida ishlaydi. |
+| **3D dasturxon** | Stol shakli, o‘rinlar va taom miqdorini tanlash mumkin. Tizim mehmonlar sonidan stol sonini va jami xarajatni hisoblaydi. 2D ko‘rinish ham mavjud. |
+| **Tadbir boshqaruvi** | Mehmonlar ro‘yxati, stolga joylashtirish, vazifalar, sarpo va QR kodli taklifnomalar. Mehmonlar qatnashishini onlayn bildirishi mumkin. |
+
+Namoyish katalogida **41 ta demo xizmat** bor. Har biriga alohida illyustratsiya va bron oldidan tekshiriladigan tafsilotlar qo‘shilgan. Namuna e’lonlar va rasm illyustratsiyalari saytda belgilangan.
+
+## Uchta rol
+
+| Rol | Vazifasi |
+| --- | --- |
+| **Mijoz** | Tadbir yaratadi, AI reja tuzadi, xizmat bron qiladi va byudjetni kuzatadi. |
+| **Hamkor** | Xizmatlarini boshqaradi, bron so‘rovlarini ko‘rib chiqadi, kalendar va statistikani kuzatadi hamda katering taklifi yuboradi. |
+| **Administrator** | Hamkorlarni tasdiqlaydi, e’lon va sharhlarni moderatsiya qiladi, bronlar va demo to‘lovlarni kuzatadi. |
+
+## Hakamlar uchun namoyish
+
+1. [Katalogni oching](https://tuychiai.vercel.app/services). Hudud sifatida **Buxoro**ni tanlang va masalan, to‘yxonalarni solishtiring.
+2. Mijoz hisobi bilan [AI rejalashtiruvchini oching](https://tuychiai.vercel.app/ai-planner). «Buxoroda 200 kishilik to‘y qilmoqchiman. Byudjetim 200 million so‘m» deb yozing. Reja, xizmat tavsiyalari va byudjet taqsimotini ko‘ring.
+3. [3D dasturxonni oching](https://tuychiai.vercel.app/table-builder). 200 mehmon va 10 o‘rinli stol uchun **20 ta stol** hisoblanadi. Har bir stolga bitta Buxoro oshi qo‘shib, jami narx o‘zgarishini ko‘ring. Bu qismni hisobga kirmasdan sinash mumkin.
+4. [Ovozli videoda](docs/Toychi-AI-Hackathon.mp4) mijoz bron yuboradi, hamkor uni tasdiqlaydi va administrator shu bronni o‘z panelida topadi.
+
+[Uchta kabinetning desktop va mobil skrinshotlari](docs/screenshots/README.md) · [Namoyishning batafsil qadamlari](DEMO.md)
+
+## Texnologiyalar
+
+**Next.js · TypeScript · Tailwind CSS · Auth.js · Prisma · Neon PostgreSQL · Three.js · Vercel**
+
+Mahalliy muhitda SQLite ishlatiladi. Groq kaliti berilsa, rejalashtiruvchi qo‘shimcha AI tavsiyalarini chiqaradi. Kalit bo‘lmasa, u katalog ma’lumotlari va rejalashtirish qoidalari asosida ishlaydi.
 
 ## Mahalliy ishga tushirish
 
-Node.js 22.12+ (22.x) yoki 24.x va npm kerak. Windows PowerShell orqali loyiha papkasida:
+Node.js **22.12+ (22.x)** yoki **24.x** hamda npm kerak. Windows PowerShell’da loyiha papkasidan quyidagilarni bajaring.
 
 ~~~powershell
 npm.cmd ci
@@ -14,55 +61,24 @@ if (!(Test-Path -LiteralPath '.env')) {
 node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
 ~~~
 
-Buyruq natijasini mahalliy `.env` faylidagi `AUTH_SECRET` qiymatiga yozing. Demo hisoblarni yaratish uchun shu faylda 12–128 belgili alohida `DEMO_PASSWORD`ni belgilang.
+Hosil bo‘lgan qiymatni mahalliy `.env` faylidagi `AUTH_SECRET`ga yozing. Demo hisoblar uchun shu faylda 12–128 belgili `DEMO_PASSWORD` belgilang. Mahalliy baza uchun `DATABASE_URL=file:./prisma/dev.db`.
 
 ~~~powershell
 npm.cmd run db:init
 npm.cmd run db:seed
-npm.cmd run dev
-~~~
-
-[http://localhost:3000](http://localhost:3000). SQLite fayli odatda `prisma/dev.db` manzilida saqlanadi. Boshqa fayl ishlatish uchun `.env` ichida `DATABASE_URL` ni o‘zgartiring. Sxemaga o‘zgarish kiritganda ishlab chiqish bazasida `npm.cmd run db:migrate -- --name change_description` ishlating. Mavjud ma’lumotni avval zaxiralang.
-
-### Demo hisoblar
-
-| Rol | Elektron pochta |
-| --- | --- |
-| Mijoz | mijoz@demo.tuychi-ai.uz |
-| Hamkor | hamkor@demo.tuychi-ai.uz |
-| Administrator | admin@demo.tuychi-ai.uz |
-
-Mahalliy `DEMO_PASSWORD` qiymatidan foydalaning. Seed 200 mehmon va 200 000 000 so‘m byudjetli Buxoro to‘yini, 41 ta demo xizmatni va 25 ta katering mahsulotini qo‘shadi. Demo hamkor Zarafshon zali bronlarini tasdiqlaydi.
-
-Tezkor demo tugmalarini mahalliy sinovda yoqish uchun PowerShell orqali:
-
-~~~powershell
 $env:TUYCHI_LOCAL_DEMO = '1'
-$env:AUTH_URL = 'http://localhost:3000'
 npm.cmd run dev -- --hostname localhost
 ~~~
 
-Sahifani aynan [localhost:3000](http://localhost:3000/login) orqali oching. Production rejimida demo tugmalari o‘chiriladi va seed orqali yaratilgan demo administrator hisobi bloklanadi.
+[Mahalliy kirish sahifasi](http://localhost:3000/login) orqali **Mijoz**, **Hamkor** yoki **Super Admin** demo tugmasini tanlang. Bu tugmalar mahalliy muhitda ishlaydi. Ochiq saytda mijoz va hamkor [ro‘yxatdan o‘tishi](https://tuychiai.vercel.app/register) mumkin. Administrator hisobi yopiq tartibda yaratiladi.
 
-Jonli AI tavsiyalari uchun `.env`da `GROQ_API_KEY`ni, kerak bo‘lsa `AI_MODEL` va `AI_BASE_URL`ni belgilang. Kalit bo‘lmasa, AI rejalashtiruvchi mahalliy demo rejimidan foydalanadi.
-
-## Tekshirish
+## Tekshiruv va joylashtirish
 
 ~~~powershell
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd test
-node scripts/smoke.mjs
 npm.cmd run build
-npm.cmd run start
 ~~~
 
-`scripts/smoke.mjs` ishlayotgan serverni talab qiladi. To‘liq yozuv sinovi uchun alohida baza va portdan foydalaning. Aniq buyruqlar [HANDOVER.md](HANDOVER.md) faylida.
-
-Hackathon namoyishi bosqichlari [DEMO.md](DEMO.md) faylida. Yangilangan sahifalarning desktop va mobil ko‘rinishlari [skrinshotlar galereyasida](docs/screenshots/README.md).
-
-## Production
-
-Neon PostgreSQL va Vercel uchun migratsiya, uch rol hisobi va GitHub importi qadamlari [deploy yo‘riqnomasida](docs/DEPLOYMENT.md). Mahalliy namoyish uchun SQLite va `demo-day-sqlite` Git branchi saqlangan.
-
-Deploy kodi [GitHub main](https://github.com/DavronbekBuxdu123/tuychi_ai/tree/main) branchida. Neon migratsiyasi, demo seed va uch rolga kirish tekshirildi. Vercel’dagi ochiq manzil import va deploy tugagach tekshiriladi.
+[Neon va Vercel bo‘yicha yo‘riqnoma](docs/DEPLOYMENT.md) · [Texnik holat va funksional sinovlar](HANDOVER.md)
