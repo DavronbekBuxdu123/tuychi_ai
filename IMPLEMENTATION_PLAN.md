@@ -10,7 +10,7 @@
 | P0 | 3. Events, AI, and budgets | Core verified | Event creation and member permissions, budget tracking with integer UZS, AI planner with three strategies, context aware assistant, Groq integration and deterministic fallback, validated recommendations, and plan persistence. |
 | P0 | 4. Booking, payment, and dashboards | Core verified | Resource availability, transactional confirmation and overlap protection, simulated payments with duplicate prevention, budget synchronization, role dashboards, and core admin management. |
 | P0 | 5. Interactive catering | Core verified | Lazy loaded 3D table builder, 2D fallback, real time cost calculations, persistent configurations, and business catering request and quotation flow. Stabilize the connected P0 demo. |
-| P1 | 6. Event coordination | In progress | Food waste optimization, digital invitations and QR/RSVP, guest seating, checklist and timeline, customs and Sarpo, comparison, favorites, and persistent notifications. |
+| P1 | 6. Event coordination | Invitations and seating verified | Food waste optimization, digital invitations and QR/RSVP, guest seating, checklist and timeline, customs and Sarpo, comparison, favorites, and persistent notifications. |
 | P2 | 7. Marketplace expansion | Pending | Product carts and orders, advertising and moderation, subscriptions and commissions, advanced analytics, and localization expansion. |
 | Release | 8. Demo readiness | Pending | Verify the full Bukhara wedding scenario, responsive layout, permissions, data preservation, test suite and production build. Record demo steps and limitations. |
 

@@ -174,6 +174,29 @@ if (process.argv.includes("--write")) {
       assert.equal(expense.status, "COMMITTED");
       console.info("Catering request, quote, acceptance, and committed budget update passed.");
     }
+    if (process.argv.includes("--invite")) {
+      const coordination = event.pathname + "/coordination";
+      await customer.page(coordination, "Mehmonlar sonini aniqlang");
+      await customer.submit(coordination, "Stol qo‘shish", { label: "Smoke stol", capacity: 2 });
+      const seating = db.prepare("SELECT id FROM SeatingTable WHERE eventId = ?").get(eventId);
+      await customer.submit(coordination, "Mehmon qo‘shish", { name: "Smoke mehmon", contact: "", groupName: "Oila", rsvp: "CONFIRMED", plusOnes: 1, notes: "", tableId: seating.id });
+      await customer.submit(coordination, "Dasturga qo‘shish", { title: "Kirish marosimi", notes: "", startsAt });
+      await customer.submit(coordination, "Taklifnomani saqlash", {
+        title: "Smoke taklifnoma", hosts: "Demo mezbonlar", address: "Buxoro", message: "Sizni tadbirimizga taklif qilamiz.",
+        template: "GOLD", accent: "#89500a", startsAt, isPublic: "yes",
+      });
+      const invitation = db.prepare("SELECT token FROM DigitalInvitation WHERE eventId = ?").get(eventId);
+      const qrPage = await customer.page(coordination, "Ochiq taklifnomani ko‘rish");
+      assert.ok(qrPage.includes("data:image/png;base64,"));
+      const publicPath = "/invitation/" + invitation.token;
+      const publicPage = await guest.page(publicPath, "Smoke taklifnoma");
+      assert.ok(!publicPage.includes("Smoke mehmon"));
+      assert.ok(!publicPage.includes("200 000 000"));
+      const response = await guest.submit(publicPath, "RSVP yuborish", { name: "Smoke tashrifchi", status: "CONFIRMED", plusOnes: 1 });
+      assert.equal(response?.searchParams.get("reply"), "saved");
+      await customer.page(coordination, "Smoke tashrifchi");
+      console.info("AI checklist, seating, timeline, QR invitation, public data separation, and RSVP passed.");
+    }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {
     db.close();

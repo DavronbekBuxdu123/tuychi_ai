@@ -42,3 +42,9 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - A customer can send a saved table snapshot to a catering vendor. The vendor can quote and the customer can accept. Acceptance creates a catering order and replaces the configuration estimate with one committed expense.
 - Applied the seventh forward migration to the local database and seeded one additional catering listing for the demo vendor (41 service listings and resources).
 - ESLint, TypeScript, production build, and all 16 automated tests passed. An isolated production write test passed the full P0 flow and the catering quote flow. Verified the exact `db:init` wrapper against empty SQLite files. It sets `RUST_LOG=info` for [Prisma issue 29355](https://github.com/prisma/orm/issues/29355).
+
+## Event coordination and digital invitations
+
+- Applied migration 008 to the existing local database. Added tasks, timeline, guest lists and seating with a capacity constraint, three digital invitation templates, QR, public RSVP, and email-bound family invitation links.
+- Applying an AI plan now creates checklist tasks and planned expenses atomically. The public invitation queries only explicitly published fields.
+- ESLint, typecheck, production build, and 18 automated tests passed. The isolated production test verified the AI checklist, guest seating and timeline forms, QR image, reservation of private event fields, and RSVP persistence along with the previous full flow.

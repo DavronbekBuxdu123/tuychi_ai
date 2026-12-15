@@ -102,6 +102,7 @@ enum BusinessStatus {
 }
 
 model User {
+  tasks EventTask[]
   id           String           @id @default(cuid())
   email        String           @unique
   name         String
@@ -162,6 +163,12 @@ enum ExpenseSource {
 }
 
 model Event {
+  tasks EventTask[]
+  timeline EventTimelineItem[]
+  guestList Guest[]
+  tables SeatingTable[]
+  digitalInvitation DigitalInvitation?
+  memberInvitations EventInvitation[]
   id          String        @id @default(cuid())
   name        String
   type        EventType
@@ -422,4 +429,117 @@ model CateringOrder {
   totalUzs  Int
   request   CateringRequest @relation(fields: [requestId], references: [id])
   createdAt DateTime @default(now())
+}
+
+enum RsvpStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+enum InvitationTemplate {
+  GOLD
+  FLORAL
+  MINIMAL
+}
+
+model EventTask {
+  id          String @id @default(cuid())
+  eventId     String
+  title       String
+  description String?
+  category    String @default("Umumiy")
+  dueAt       DateTime?
+  priority    Int @default(2)
+  assigneeId  String?
+  done        Boolean @default(false)
+  event       Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assignee    User? @relation(fields: [assigneeId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([eventId, done])
+}
+
+model EventTimelineItem {
+  id       String @id @default(cuid())
+  eventId  String
+  title    String
+  startsAt DateTime
+  notes    String?
+  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, startsAt])
+}
+
+model SeatingTable {
+  id       String @id @default(cuid())
+  eventId  String
+  label    String
+  capacity Int
+  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guests   Guest[]
+
+  @@unique([eventId, label])
+  @@unique([id, eventId])
+}
+
+model Guest {
+  id         String @id @default(cuid())
+  eventId    String
+  tableId    String?
+  name       String
+  contact    String?
+  groupName  String
+  invited    Boolean @default(false)
+  rsvp       RsvpStatus @default(PENDING)
+  plusOnes   Int @default(0)
+  notes      String?
+  event      Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  table      SeatingTable? @relation(fields: [tableId, eventId], references: [id, eventId], onDelete: Restrict)
+
+  @@index([eventId, rsvp])
+}
+
+model DigitalInvitation {
+  id        String @id @default(cuid())
+  eventId   String @unique
+  token     String @unique
+  template  InvitationTemplate
+  title     String
+  hosts     String
+  address   String
+  message   String
+  accent    String @default("#89500A")
+  startsAt  DateTime
+  isPublic  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  responses RSVP[]
+}
+
+model RSVP {
+  id           String @id @default(cuid())
+  invitationId String
+  name         String
+  nameKey      String
+  status       RsvpStatus
+  plusOnes     Int @default(0)
+  createdAt    DateTime @default(now())
+  invitation   DigitalInvitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@unique([invitationId, nameKey])
+}
+
+model EventInvitation {
+  id        String @id @default(cuid())
+  eventId   String
+  tokenHash String @unique
+  email     String
+  role      EventMemberRole
+  expiresAt DateTime
+  usedAt    DateTime?
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, email])
 }

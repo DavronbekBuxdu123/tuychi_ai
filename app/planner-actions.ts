@@ -72,6 +72,9 @@ export async function applyPlan(planId: string, form: FormData) {
       }));
 
     if (expenses.length) await tx.expense.createMany({ data: expenses });
+    await tx.eventTask.createMany({
+      data: snapshot.notes.checklist.map((title) => ({ eventId: event.id, title: title.slice(0, 120), category: "AI reja" })),
+    });
   });
 
   redirect(`/dashboard/events/${eventId}`);

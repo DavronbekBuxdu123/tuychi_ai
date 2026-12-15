@@ -19,7 +19,7 @@ Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEM
 
 ## Current repository stage
 
-The P0 demo and extended catering quote flow pass production checks. Follow HANDOVER.md for remaining prioritized P1 and P2 work.
+The P0 demo plus catering quotations and event coordination pass production checks. Continue remaining P1 marketplace and regional functions from HANDOVER.md.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

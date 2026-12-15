@@ -19,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/services" className="hover:text-champagne">Xizmatlar</Link>
             <Link href="/ai-planner" className="hover:text-champagne">AI reja</Link>
               <Link href="/table-builder" className="hover:text-champagne">3D dasturxon</Link>
+              <Link href="/invitations" className="hover:text-champagne">Taklifnomalar</Link>
               <Link href="/partners" className="hover:text-champagne">Hamkorlar</Link>
               <Link href="/account" className="hover:text-champagne">Hisob</Link>
             </nav>
