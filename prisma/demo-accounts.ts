@@ -69,5 +69,5 @@ export async function seedDemoAccounts() {
         });
       }
     }
-  }, { timeout: 480_000 });
+  }, { maxWait: 30_000, timeout: 480_000 });
 }

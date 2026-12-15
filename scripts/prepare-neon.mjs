@@ -44,7 +44,6 @@ const run = (...args) => {
 try {
   run("generate");
   run("migrate", "deploy");
-  process.env.DATABASE_URL = process.env.DIRECT_URL;
   run("db", "seed");
 } finally {
   // Regenerate the local SQLite client after running with PostgreSQL credentials.
