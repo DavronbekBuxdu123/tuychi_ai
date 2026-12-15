@@ -1,0 +1,72 @@
+import type { Prisma } from "../generated/prisma/client";
+import { db } from "./db";
+import type { CatalogFilters } from "./catalog-filters";
+
+const catalogInclude = {
+  business: { select: { name: true, isDemo: true } },
+  category: { select: { name: true } },
+  district: { select: { name: true, region: { select: { name: true } } } },
+} satisfies Prisma.ServiceInclude;
+
+export type CatalogService = Prisma.ServiceGetPayload<{ include: typeof catalogInclude }>;
+
+export async function catalogOptions() {
+  const [regions, categories] = await Promise.all([
+    db.region.findMany({ include: { districts: { orderBy: { name: "asc" } } }, orderBy: { name: "asc" } }),
+    db.category.findMany({ orderBy: { name: "asc" } }),
+  ]);
+  return { regions, categories };
+}
+
+export async function searchCatalog(filters: CatalogFilters) {
+  const keyword = filters.q.toLowerCase();
+  const slugKeyword = keyword.replace(/‘/g, "").replace(/\s+/g, "-");
+  const where: Prisma.ServiceWhereInput = {
+    isPublished: true,
+    business: { status: "APPROVED" },
+    ...(keyword ? {
+      OR: [
+        { name: { contains: keyword } },
+        { description: { contains: keyword } },
+        { slug: { contains: slugKeyword || keyword } },
+        { business: { name: { contains: keyword } } },
+      ],
+    } : {}),
+    category: filters.category ? { slug: filters.category } : undefined,
+    district: {
+      ...(filters.region ? { region: { slug: filters.region } } : {}),
+      ...(filters.district ? { slug: filters.district } : {}),
+    },
+    priceUzs: { gte: filters.min, lte: filters.max },
+    capacity: filters.capacity ? { gte: filters.capacity } : undefined,
+  };
+  const orderBy: Prisma.ServiceOrderByWithRelationInput[] = [
+    filters.sort === "price-asc" ? { priceUzs: "asc" }
+      : filters.sort === "price-desc" ? { priceUzs: "desc" }
+      : { createdAt: "desc" },
+    { slug: "asc" },
+  ];
+  const pageSize = 12;
+  const total = await db.service.count({ where });
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(filters.page, pageCount);
+  const services = await db.service.findMany({
+    where, orderBy, include: catalogInclude, skip: (page - 1) * pageSize, take: pageSize,
+  });
+
+  return { services, total, page, pageCount };
+}
+
+export function serviceDetails(slug: string) {
+  return db.service.findUnique({
+    where: { slug, isPublished: true, business: { status: "APPROVED" } },
+    include: catalogInclude,
+  });
+}
+
+export function relatedServices(service: CatalogService) {
+  return db.service.findMany({
+    where: { isPublished: true, business: { status: "APPROVED" }, categoryId: service.categoryId, id: { not: service.id } },
+    include: catalogInclude, orderBy: { slug: "asc" }, take: 3,
+  });
+}

@@ -2,73 +2,96 @@
 
 ## Current architecture
 
-Phase 1A supplies the Next.js App Router scaffold, TypeScript configuration, Tailwind theme, and a server side Prisma client factory. The root page provides the Uzbek Latin application shell. Product scope and visual direction are in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md) and [tuychi.jpg](tuychi.jpg).
+Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prisma 7 uses persistent SQLite via the better-sqlite3 adapter. Public catalog queries are in `lib/catalog.ts`. Server actions under `app/` handle validated mutations, and role and event access rules live in `lib/current-user.ts` and `lib/events.ts`. Three.js, React Three Fiber, and Drei load on demand from the table builder. The 2D view is the default.
 
-## Completed features
+## Completed features and verification
 
-- Local Git and continuity documents.
-- Initial catalog schema and tested SQLite migration.
-- npm commands and local environment template.
-- Dependency free test suite for the first migration and database configuration.
+- Local Git, dependency lockfile, environment template, catalog seed, and six forward migrations.
+- The local seed has 14 regions, 13 Bukhara city/district entries, 12 categories, 23 fictional businesses, 40 services and resources, 25 catering items, three role accounts, and a 200 guest demo event. Two successive seed runs succeeded.
+- Public HTTP smoke passed for home, service search, service details, planner, table builder, partner page, login, and registration routes. All three seeded roles signed in. Anonymous and customer access to the administrator dashboard was correctly redirected.
+- Fifteen automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
+
+- Production build and startup passed. The isolated write suite passed registration, event creation, AI plan application, booking, confirmation, demo payment, and catering persistence.
 
 ## Partially implemented features
 
-- Next.js scaffold and catalog seed source are in place. Package installation and integrated verification are in progress.
-- The home page is a shell. Database browsing, search, service details, and authentication are part of Phase 2.
+- Source and routes exist for customer events, manual expenses, AI planning and event assistance, booking, simulated payments, table configurations, business service and calendar management, and baseline admin moderation. The complete demo write flow passed on a disposable production database.
+- Groq integration writes validated advice around deterministic, catalog based allocations. Local fallback and pure calculations are covered. A live key and network are needed to verify the live path.
+- The table builder stores configurations and optional budget expenses. Verified real WebGL rendering, live totals, and the 390 px responsive layout in the browser.
+- Business/admin pages cover core management. Extended CRUD and analytics still need implementation.
 
 ## Remaining tasks in priority order
 
-1. Complete dependency installation and lockfile generation. Verify Prisma migration and seeding, startup, lint, typecheck, and build.
-2. Implement account registration, Auth.js sessions, server side role checks, homepage, marketplace filters, and service details.
-3. Deliver events, AI planner and assistant, budgets, availability, booking, simulated payments, dashboards, and 3D catering. Stabilize the connected P0 demo.
-4. Implement food waste optimization, guest coordination, digital invitations and RSVP, checklist, timeline, Sarpo, comparison, favorites, and notifications.
-5. Implement product ordering, advertising, monetization, analytics expansion, and localization. Verify the full demonstration.
+1. Maintain the verified P0 demo flow while completing the remaining P0 feature details.
+2. Complete P0 polish: manual expense edits, planner tasks and comparison, qualifying marketplace filters and media, and the 200 guest demo walkthrough.
+3. P1: quotations, food waste optimizer, invitation and guest workflows, QR/RSVP, timeline, customs and Sarpo, favorites, comparison, and notifications.
+4. P2: products and cart, advertising, monetization, advanced analytics, and localization expansion.
 
 ## Known bugs and technical limitations
 
-The npm registry is responding slowly on this machine. Until dependencies install and the lockfile is present, use the independent test command below. The fixture is fictional and the seed has yet to be verified with Prisma. There are no accounts, live AI calls, or application API routes at this checkpoint.
+- Prisma on this Windows machine returned a blank schema engine error until the connection path was normalized and the engine logging environment was set. CLI and runtime now use the same absolute SQLite filename.
+- Business approval and public resource access are enforced server side. Password reset, distributed throttling, and production deployment settings remain future work.
+- For demo payments the provider buttons record a simulation. There is no external gateway or money movement.
+- Price inputs and per entity totals use nonnegative 32 bit integer UZS amounts. The demo catering fee is 5%. A partially occupied final table receives the full configuration.
+- Seed operations do not overwrite existing records. Demo sign-in passwords are not rotated by reseeding. Database files and environment secrets remain ignored.
 
-## Architectural decisions
+## Architecture decisions
 
-- The Next.js App Router serves public and role specific pages. Shared server modules own data access, validation, permissions, and business logic.
-- Use Prisma and persistent SQLite with forward migrations and integer UZS. Preserve custom SQL checks when later migrations rebuild a table.
-- Seed stable keys with empty updates to preserve existing user and demo records. Never track real configuration, credentials, or database files.
-- Planned: Groq with a deterministic fallback, lazy loaded WebGL with a 2D fallback, transactional booking confirmation, and one successful simulated payment per order.
+- Move shared calculations into pure TypeScript and rerun financial calculations on the server before persistence.
+- Use database constraints, unique keys, and triggers for resource overlap and duplicate success even if an application path is bypassed. Preserve custom SQL during later SQLite table rebuilds.
+- Session identity comes from Auth.js. Resolve active account roles from the database on protected requests. Scope event mutations to owners or editor members and business mutations to their owners.
+- Treat Groq output and user text as untrusted. Validate model responses and keep actual catalog prices independent from model text.
 
 ## Database and API structure
 
-- `prisma/schema.prisma` models Region → District → Service, Category → Service, BusinessProfile → Service, and nested categories.
-- `prisma/migrations/20261215000100_catalog_foundation/migration.sql` establishes catalog tables and constraints.
-- `prisma/seed.ts` and `prisma/demo-vendors.ts` contain the fictional Bukhara catalog. The seed preserves an existing row with the same key.
-- `lib/db.ts` creates a Prisma connection using `DATABASE_URL` or `file:./prisma/dev.db`.
-- `/` is the only current page. No HTTP API routes are registered.
+- Migrations `20261215000100`–`20261215000600` cover catalog, accounts and auth limits, events/members/expenses, AI plans, availability/bookings/orders/payments, and catering products/configurations.
+- Events connect to budgets, bookings, plans, and table configurations. Confirmed booking writes the order and commitment together. A successful simulated payment updates the order and expense in the same transaction.
+- Auth HTTP handlers live at `/api/auth/[...nextauth]`. Other mutations use App Router Server Actions. Public pages include `/`, `/services`, service detail, `/ai-planner`, `/table-builder`, `/partners`, `/register`, and `/login`. Role entry points are `/dashboard`, `/business`, and `/admin`.
 
-## Exact startup and testing commands
+## Exact local startup and testing commands
 
-Run in PowerShell from the repository root. The verified command is:
-
-~~~powershell
-npm.cmd test
-~~~
-
-After dependency installation completes, verify this workflow:
+From PowerShell in the repository root:
 
 ~~~powershell
 npm.cmd ci
 if (!(Test-Path -LiteralPath '.env')) {
     Copy-Item -LiteralPath '.env.example' -Destination '.env'
 }
+# Set the local AUTH_SECRET and optional DEMO_PASSWORD before continuing.
 npm.cmd run db:init
 npm.cmd run db:seed
 npm.cmd run dev
+~~~
+
+Open http://localhost:3000. Setup and demo identities are in [README.md](README.md). Run checks in another shell:
+
+~~~powershell
 npm.cmd run lint
 npm.cmd run typecheck
+npm.cmd test
+node scripts/smoke.mjs
 npm.cmd run build
 npm.cmd run start
 ~~~
 
-Use http://localhost:3000 for local smoke testing. Run verification commands in another shell while the server is running. Use `npm.cmd run db:migrate -- --name change_description` to author later migrations against a development database.
+For a full write smoke run, provision an isolated SQLite database and use an alternate port. Never point it at user records.
+
+~~~powershell
+$env:DATABASE_URL = 'file:./prisma/smoke-p0.db'
+$env:AUTH_URL = 'http://localhost:3001'
+npm.cmd run db:init
+npm.cmd run db:seed
+npm.cmd run start -- --hostname localhost --port 3001
+~~~
+
+In a second shell:
+
+~~~powershell
+$env:SMOKE_URL = 'http://localhost:3001'
+$env:SMOKE_DATABASE_FILE = 'prisma/smoke-p0.db'
+node scripts/smoke.mjs --write
+~~~
 
 ## Next implementation step
 
-Finish npm installation, verify the migration and repeatable seed against an isolated SQLite database, and smoke test development and production startup. Then finish the public marketplace and account workflows.
+Complete manual expense editing and expand the catering flow to support vendor quotations and portion optimization. Refresh the demo write checks alongside each change.

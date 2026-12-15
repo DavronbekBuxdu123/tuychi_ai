@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { requireRole } from "../../lib/current-user";
+import { AccountShell } from "../account-shell";
+
+export default async function Dashboard() {
+  const user = await requireRole("CUSTOMER");
+  return <AccountShell title="Mijoz kabineti" name={user.name}><Link className="primary-button mt-8" href="/dashboard/events">Tadbirlarim</Link> <Link className="primary-button mt-8" href="/dashboard/bookings">Bronlarim</Link> <Link className="primary-button mt-8" href="/dashboard/ai">Tadbir yordamchisi</Link></AccountShell>;
+}

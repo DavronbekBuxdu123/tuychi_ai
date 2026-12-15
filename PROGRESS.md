@@ -19,3 +19,19 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Prepared a repeatable, non-overwriting catalog seed with 14 regions, 13 Bukhara city/district entries, 12 categories, 23 fictional businesses, and 40 services. Prisma execution remains part of Phase 1B.
 - Verified three tests with `npm.cmd test` on Node.js 24.21.0. They run against an isolated in-memory SQLite database and exercise relational integrity, price constraints, and database URL configuration.
 - Dependency installation had started and npm registry responses were slow. Lockfile creation, Prisma generation, real database seeding, lint, typecheck, build, and startup verification were pending at this checkpoint.
+
+## P0 integration checkpoint
+
+- Retried npm after an ECONNRESET and installed 587 dependencies with a lockfile. Next.js 16.5.1, Prisma 7.10.1, Auth.js 5 beta.32, React Three Fiber 9 and Drei 10 are installed. Auth.js v5 prerelease is the current integration selected for the installed Next.js release.
+- Prisma generated the client and applied six forward migrations. Two seed runs succeeded. Verified counts: 14 regions, 13 Bukhara district/city entries, 12 categories, 23 businesses, 40 services/resources, 25 catering items, three demo accounts, and one demo event.
+- Implemented first connected versions of the marketplace, account roles, event and cost tracking, AI planner and local assistant, booking and simulation payment, partner and admin panels, and 2D/3D catering.
+- Passed the 15 unit and migration tests, ESLint, and the earlier TypeScript checkpoint. The public HTTP test passed and all three demo accounts were routed to the correct role dashboards.
+- Production build, full write smoke, and browser/WebGL checks are in progress. No P1 completion claimed.
+
+## P0 demonstration verification
+
+- Production build passed, including TypeScript. Production server started on port 3001 with a disposable SQLite database.
+- Full HTTP write test passed: registration, Bukhara event creation, persistent AI plan and application, booking, acceptance by the linked vendor, recorded demo payment and receipt, budget update, and saved catering configuration. The same suite checked three sign-ins and role boundaries.
+- Browser testing found and fixed a locale-dependent currency hydration mismatch. Verified a WebGL canvas at 789 × 592 and a live calculation of 1,848,000 UZS when adding one 88,000 UZS rice dish to each of 20 tables with a 5% service fee.
+- Checked the home page and table builder at a 390 px viewport. The home hero image loaded. The local development app remains available at http://localhost:3000.
+- Rebuilt successfully after the browser fixes. Live Groq was not tested because the local demo uses the deterministic fallback.

@@ -1,28 +1,40 @@
 # To‘ychi AI
 
-To‘ychi AI — Buxorodan boshlangan o‘zbek tilidagi tadbir rejalashtirish va xizmatlar platformasi. Loyiha holatini [HANDOVER.md](HANDOVER.md), keyingi bosqichlarni [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) faylidan ko‘ring.
+O‘zbek tilida tadbir rejalashtirish, xizmat qidirish, bron, byudjet va dasturxon platformasi. Joriy holat [HANDOVER.md](HANDOVER.md) faylida.
 
 ## Mahalliy ishga tushirish
 
-Node.js 22.12+ (22.x) yoki 24.x va npm kerak. Windows PowerShell orqali loyiha papkasida quyidagilarni bajaring:
+Node.js 22.12+ (22.x) yoki 24.x va npm kerak. Windows PowerShell orqali loyiha papkasida:
 
 ~~~powershell
 npm.cmd ci
 if (!(Test-Path -LiteralPath '.env')) {
     Copy-Item -LiteralPath '.env.example' -Destination '.env'
 }
+node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
+~~~
+
+Buyruq natijasini mahalliy `.env` faylidagi `AUTH_SECRET` qiymatiga yozing. Demo hisoblarni yaratish uchun shu faylda 12–128 belgili alohida `DEMO_PASSWORD`ni belgilang.
+
+~~~powershell
 npm.cmd run db:init
 npm.cmd run db:seed
 npm.cmd run dev
 ~~~
 
-Brauzerda [http://localhost:3000](http://localhost:3000) manzilini oching. Odatiy SQLite fayli `prisma/dev.db`. Boshqa baza fayli uchun `.env` ichida `DATABASE_URL` ni ko‘rsating.
+[http://localhost:3000](http://localhost:3000). SQLite fayli odatda `prisma/dev.db` manzilida saqlanadi. Boshqa fayl ishlatish uchun `.env` ichida `DATABASE_URL` ni o‘zgartiring. Sxemaga o‘zgarish kiritganda ishlab chiqish bazasida `npm.cmd run db:migrate -- --name change_description` ishlating. Mavjud ma’lumotni avval zaxiralang.
 
-- `npm.cmd run db:init` repozitoriydagi migratsiyalarni bazaga qo‘llaydi.
-- `npm.cmd run db:migrate -- --name change_description` sxema o‘zgarishidan keyin ishlab chiqish migratsiyasini yaratadi. Mavjud ma’lumotni avval zaxiralang.
-- `npm.cmd run db:seed` namunaviy katalog yozuvlarini qo‘shadi. Mavjud yozuvlar qayta bajarishda saqlanadi.
+### Demo hisoblar
 
-AI va kirish uchun ajratilgan muhit o‘zgaruvchilari `.env.example` da ko‘rsatilgan. Joriy bosqichda demo akkauntlar mavjud emas.
+| Rol | Elektron pochta |
+| --- | --- |
+| Mijoz | mijoz@demo.tuychi-ai.uz |
+| Hamkor | hamkor@demo.tuychi-ai.uz |
+| Administrator | admin@demo.tuychi-ai.uz |
+
+Mahalliy `DEMO_PASSWORD` qiymatidan foydalaning. Seed 200 mehmon va 200 000 000 so‘m byudjetli Buxoro to‘yini, 40 ta demo xizmatni va 25 ta katering mahsulotini qo‘shadi. Demo hamkor Zarafshon zali bronlarini tasdiqlaydi.
+
+Jonli AI tavsiyalari uchun `.env`da `GROQ_API_KEY`ni, kerak bo‘lsa `AI_MODEL` va `AI_BASE_URL`ni belgilang. Kalit bo‘lmasa, AI rejalashtiruvchi mahalliy demo rejimidan foydalanadi.
 
 ## Tekshirish
 
@@ -30,6 +42,9 @@ AI va kirish uchun ajratilgan muhit o‘zgaruvchilari `.env.example` da ko‘rsa
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd test
+node scripts/smoke.mjs
 npm.cmd run build
 npm.cmd run start
 ~~~
+
+`scripts/smoke.mjs` ishlayotgan serverni talab qiladi. To‘liq yozuv sinovi uchun alohida baza va portdan foydalaning. Aniq buyruqlar [HANDOVER.md](HANDOVER.md) faylida.

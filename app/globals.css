@@ -11,3 +11,34 @@ body {
   background: var(--color-ivory);
   color: var(--color-ink);
 }
+
+@layer components {
+  .page-width {
+    @apply mx-auto max-w-7xl px-5 sm:px-10;
+  }
+
+  .field {
+    @apply flex min-w-0 flex-col gap-1 text-sm font-semibold text-stone-700;
+  }
+
+  .field :is(input, select, textarea) {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-3 font-normal text-ink;
+  }
+
+  .view-button {
+    @apply rounded-lg border border-bronze/25 px-3 py-2 text-sm font-semibold hover:bg-ivory disabled:opacity-40 aria-pressed:bg-ivory;
+  }
+
+  .primary-button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-bronze px-5 py-3 text-sm font-bold text-white hover:bg-ink;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-bronze);
+  outline-offset: 3px;
+}
+
+header :focus-visible {
+  outline-color: var(--color-champagne);
+}

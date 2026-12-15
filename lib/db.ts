@@ -7,3 +7,7 @@ export function createDatabaseClient() {
     adapter: new PrismaBetterSqlite3({ url: databaseUrl() }),
   });
 }
+
+const runtime = globalThis as typeof globalThis & { tuychiDb?: PrismaClient };
+export const db = runtime.tuychiDb ?? createDatabaseClient();
+if (process.env.NODE_ENV !== "production") runtime.tuychiDb = db;

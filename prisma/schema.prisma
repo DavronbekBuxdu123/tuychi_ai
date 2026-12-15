@@ -12,6 +12,8 @@ model Region {
   slug      String     @unique
   name      String
   districts District[]
+  plans     AIPlan[]
+  events    Event[]
 }
 
 model District {
@@ -21,6 +23,7 @@ model District {
   regionId  String
   region    Region   @relation(fields: [regionId], references: [id])
   services  Service[]
+  events    Event[]
 
   @@unique([regionId, slug])
 }
@@ -42,6 +45,9 @@ model BusinessProfile {
   slug      String    @unique
   name      String
   isDemo    Boolean   @default(false)
+  status    BusinessStatus @default(PENDING)
+  ownerId   String?  @unique
+  owner     User?    @relation(fields: [ownerId], references: [id])
   services  Service[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -63,6 +69,8 @@ model Service {
   description String
   priceUzs    Int
   pricingUnit PricingUnit
+  resources   BookableResource[]
+  expenses    Expense[]
   capacity    Int?
   isPublished Boolean         @default(false)
   businessId  String
@@ -77,4 +85,307 @@ model Service {
   @@index([businessId])
   @@index([categoryId, isPublished])
   @@index([districtId, isPublished])
+}
+
+enum Role {
+  CUSTOMER
+  BUSINESS
+  ADMIN
+}
+
+enum BusinessStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String
+  passwordHash String
+  role         Role             @default(CUSTOMER)
+  isActive     Boolean          @default(true)
+  business     BusinessProfile?
+  ownedEvents  Event[]
+  memberships  EventMember[]
+  plans        AIPlan[]
+  tableConfigurations TableConfiguration[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model AuthAttempt {
+  key         String   @id
+  windowStart DateTime
+  attempts    Int
+}
+
+enum EventType {
+  WEDDING
+  CIRCUMCISION
+  BIRTHDAY
+  ANNIVERSARY
+  ENGAGEMENT
+  FAMILY
+  CORPORATE
+  CONFERENCE
+  GRADUATION
+  BANQUET
+  OTHER
+}
+
+enum EventMemberRole {
+  EDITOR
+  VIEWER
+}
+
+enum ExpenseStatus {
+  PLANNED
+  COMMITTED
+  PAID
+}
+
+enum ExpenseSide {
+  SHARED
+  BRIDE
+  GROOM
+}
+
+enum ExpenseSource {
+  MANUAL
+  AI
+  BOOKING
+  CATERING
+}
+
+model Event {
+  id          String        @id @default(cuid())
+  name        String
+  type        EventType
+  startsAt    DateTime
+  endsAt      DateTime
+  guests      Int
+  budgetUzs   Int
+  style       String?
+  preferences String?
+  ownerId     String
+  regionId    String
+  districtId  String?
+  owner       User          @relation(fields: [ownerId], references: [id])
+  region      Region        @relation(fields: [regionId], references: [id])
+  district    District?     @relation(fields: [districtId], references: [id])
+  members     EventMember[]
+  expenses    Expense[]
+  plans       AIPlan[]
+  bookings    Booking[]
+  tableConfigurations TableConfiguration[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([ownerId, startsAt])
+}
+
+model EventMember {
+  eventId String
+  userId  String
+  role    EventMemberRole
+  event   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId])
+}
+
+model Expense {
+  id        String        @id @default(cuid())
+  eventId   String
+  label     String
+  category  String
+  amountUzs Int
+  status    ExpenseStatus
+  side      ExpenseSide   @default(SHARED)
+  source    ExpenseSource @default(MANUAL)
+  bookingId String? @unique
+  catalogServiceId String?
+  tableConfigurationId String? @unique
+  tableConfiguration TableConfiguration? @relation(fields: [tableConfigurationId], references: [id])
+  catalogService Service? @relation(fields: [catalogServiceId], references: [id])
+  booking Booking? @relation(fields: [bookingId], references: [id])
+  event     Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([eventId, status])
+}
+
+enum PlanStrategy {
+  ECONOMY
+  BALANCED
+  PREMIUM
+}
+
+model AIPlan {
+  id        String       @id @default(cuid())
+  userId    String
+  regionId  String
+  eventId   String?
+  strategy  PlanStrategy
+  snapshot  String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  region    Region       @relation(fields: [regionId], references: [id])
+  event     Event?       @relation(fields: [eventId], references: [id])
+  createdAt DateTime     @default(now())
+
+  @@index([userId, createdAt])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum OrderStatus {
+  UNPAID
+  PAID
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CLICK_DEMO
+  PAYME_DEMO
+  CASH
+}
+
+enum PaymentStatus {
+  SIMULATED_SUCCESS
+  SIMULATED_FAILURE
+  CANCELLED
+  REFUNDED_SIMULATION
+}
+
+model BookableResource {
+  id        String @id @default(cuid())
+  serviceId String
+  name      String
+  isActive  Boolean @default(true)
+  service   Service @relation(fields: [serviceId], references: [id])
+  blocks    AvailabilityBlock[]
+  bookings  Booking[]
+
+  @@unique([serviceId, name])
+}
+
+model AvailabilityBlock {
+  id         String @id @default(cuid())
+  resourceId String
+  startsAt   DateTime
+  endsAt     DateTime
+  resource   BookableResource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@index([resourceId, startsAt, endsAt])
+}
+
+model Booking {
+  id         String @id @default(cuid())
+  eventId    String
+  resourceId String
+  startsAt   DateTime
+  endsAt     DateTime
+  totalUzs   Int
+  status     BookingStatus @default(PENDING)
+  event      Event @relation(fields: [eventId], references: [id])
+  resource   BookableResource @relation(fields: [resourceId], references: [id])
+  expense    Expense?
+  order      Order?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([eventId, status])
+  @@index([resourceId, status, startsAt, endsAt])
+}
+
+model Order {
+  id         String @id @default(cuid())
+  bookingId  String @unique
+  totalUzs   Int
+  status     OrderStatus @default(UNPAID)
+  booking    Booking @relation(fields: [bookingId], references: [id])
+  payments   Payment[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Payment {
+  id        String @id @default(cuid())
+  orderId   String
+  reference String @unique
+  method    PaymentMethod
+  status    PaymentStatus
+  amountUzs Int
+  order     Order @relation(fields: [orderId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+enum TableShape {
+  ROUND
+  RECTANGLE
+}
+
+enum TableCloth {
+  IVORY
+  GOLD
+  ROSE
+  SAGE
+}
+
+model CateringItem {
+  id       String @id @default(cuid())
+  slug     String @unique
+  name     String
+  category String
+  priceUzs Int
+  serving  Int
+  visual   String
+  isActive Boolean @default(true)
+  configs  TableConfigurationItem[]
+}
+
+model TableConfiguration {
+  id           String @id @default(cuid())
+  name         String
+  userId       String
+  eventId      String?
+  shape        TableShape
+  seats        Int
+  cloth        TableCloth
+  centerpiece  Boolean @default(true)
+  rotation     Float @default(0)
+  guests       Int
+  budgetUzs    Int
+  totalUzs     Int
+  user         User @relation(fields: [userId], references: [id])
+  event        Event? @relation(fields: [eventId], references: [id])
+  items        TableConfigurationItem[]
+  expense      Expense?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model TableConfigurationItem {
+  configurationId String
+  itemId          String
+  quantity        Int
+  priceUzs        Int
+  configuration   TableConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+  item            CateringItem @relation(fields: [itemId], references: [id])
+  @@id([configurationId, itemId])
 }

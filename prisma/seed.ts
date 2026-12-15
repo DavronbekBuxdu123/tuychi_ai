@@ -1,5 +1,7 @@
 import "dotenv/config";
-import { createDatabaseClient } from "../lib/db";
+import { db } from "../lib/db";
+import { seedDemoAccounts } from "./demo-accounts";
+import { demoCatering } from "./catering-catalog";
 import { demoVendors } from "./demo-vendors";
 
 const regions = [
@@ -35,7 +37,7 @@ const listings = [
   { slug: "atlas-boshlovchi", name: "Atlas tadbir boshlovchisi", category: "hosts", price: 3_800_000, unit: "PACKAGE", description: "Mehmonlar uchun o‘zbek tilidagi bayram dasturi." },
 ] as const;
 
-const db = createDatabaseClient();
+
 
 async function seed() {
   await db.$transaction(async (tx) => {
@@ -64,7 +66,7 @@ async function seed() {
       const slug = `demo-${key}`;
       const business = await tx.businessProfile.upsert({
         where: { slug },
-        create: { slug, name, isDemo: true },
+        create: { slug, name, isDemo: true, status: "APPROVED" },
         update: {},
       });
       const category = await tx.category.findUniqueOrThrow({ where: { slug: categorySlug } });
@@ -88,7 +90,7 @@ async function seed() {
       const slug = `demo-${listing.slug}`;
       const business = await tx.businessProfile.upsert({
         where: { slug },
-        create: { slug, name: listing.name, isDemo: true },
+        create: { slug, name: listing.name, isDemo: true, status: "APPROVED" },
         update: {},
       });
       const category = await tx.category.findUniqueOrThrow({ where: { slug: listing.category } });
@@ -103,7 +105,24 @@ async function seed() {
         update: {},
       });
     }
-  });
+    for (const [slug, name, category, priceUzs, serving, visual] of demoCatering) {
+      await tx.cateringItem.upsert({
+        where: { slug },
+        create: { slug, name, category, priceUzs, serving, visual },
+        update: {},
+      });
+    }
+    const demoServices = await tx.service.findMany({ where: { slug: { startsWith: "demo-" }, business: { isDemo: true } }, select: { id: true } });
+    for (const service of demoServices) {
+      const name = "Asosiy xizmat";
+      await tx.bookableResource.upsert({
+        where: { serviceId_name: { serviceId: service.id, name } },
+        create: { serviceId: service.id, name },
+        update: {},
+      });
+    }
+  }, { timeout: 20_000 });
+  await seedDemoAccounts();
 }
 
 seed()

@@ -1,0 +1,166 @@
+import "dotenv/config";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+
+const base = new URL(process.env.SMOKE_URL ?? "http://localhost:3000");
+const password = process.env.DEMO_PASSWORD;
+assert.ok(password, "Set DEMO_PASSWORD locally and seed accounts first.");
+assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Smoke tests must target a local server.");
+
+function unescape(value) {
+  const entities = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
+  return value.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (_, code) =>
+    code.startsWith("#x") ? String.fromCodePoint(Number.parseInt(code.slice(2), 16))
+      : code.startsWith("#") ? String.fromCodePoint(Number(code.slice(1))) : entities[code]);
+}
+
+function attrs(tag) {
+  return Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, unescape(value)]));
+}
+
+function session() {
+  const jar = new Map();
+
+  async function request(path, options = {}) {
+    const headers = new Headers(options.headers);
+    headers.set("origin", base.origin);
+    if (jar.size) headers.set("cookie", [...jar].map(([key, value]) => `${key}=${value}`).join("; "));
+    const response = await fetch(new URL(path, base), { ...options, headers, redirect: "manual", signal: AbortSignal.timeout(90_000) });
+    for (const cookie of response.headers.getSetCookie()) {
+      const pair = cookie.split(";")[0];
+      const equals = pair.indexOf("=");
+      jar.set(pair.slice(0, equals), pair.slice(equals + 1));
+    }
+    return response;
+  }
+
+  async function page(path, expected) {
+    const response = await request(path);
+    const html = await response.text();
+    assert.equal(response.status, 200, path);
+    if (expected) assert.ok(unescape(html.replace(/<!--[^]*?-->/g, "")).includes(expected), `Missing page content: ${path}`);
+    return html;
+  }
+
+  async function logIn(email, destination) {
+    const csrf = await request("/api/auth/csrf");
+    assert.equal(csrf.status, 200);
+    const { csrfToken } = await csrf.json();
+    const result = await request("/api/auth/callback/credentials", {
+      method: "POST",
+      body: new URLSearchParams({ csrfToken, email, password, callbackUrl: new URL("/account", base).href }),
+    });
+    assert.equal(result.status, 302);
+    assert.equal(new URL(result.headers.get("location"), base).pathname, "/account");
+    const account = await request("/account");
+    assert.equal(account.status, 307);
+    assert.equal(new URL(account.headers.get("location"), base).pathname, destination);
+  }
+
+  async function submit(path, marker, values) {
+    const html = await page(path);
+    const form = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].map(([fragment]) => fragment)
+      .find((fragment) => fragment.includes(marker) && fragment.includes("$ACTION_"));
+    assert.ok(form, `Missing form at ${path} with marker ${marker}`);
+    const body = new FormData();
+    for (const [tag] of form.matchAll(/<input\b[^>]*>/g)) {
+      const attributes = attrs(tag);
+      if (attributes.type === "hidden" && attributes.name?.startsWith("$ACTION_")) {
+        body.append(attributes.name, attributes.value ?? "");
+      }
+    }
+    for (const [key, value] of Object.entries(values)) body.set(key, String(value));
+    const response = await request(path, { method: "POST", body });
+    assert.ok([200, 303].includes(response.status), `Action at ${path} returned ${response.status}`);
+    const location = response.headers.get("location");
+    return location ? new URL(location, base) : null;
+  }
+
+  return { request, page, logIn, submit };
+}
+
+const customer = session();
+const business = session();
+const admin = session();
+const guest = session();
+for (const [path, label] of [
+  ["/", "Orzuingizdagi tadbirni"], ["/services?region=buxoro&capacity=200", "Zarafshon"],
+  ["/services/demo-zarafshon-zali", "Kalendar va bron"], ["/ai-planner", "AI tadbir rejalashtiruvchi"],
+  ["/table-builder", "Taom va ichimliklar"], ["/partners", "hamkoriga aylaning"],
+  ["/login", "Hisobga kirish"], ["/register", "Hisob yaratish"],
+]) await guest.page(path, label);
+const protectedAdmin = await guest.request("/admin");
+assert.equal(protectedAdmin.status, 307);
+assert.equal(new URL(protectedAdmin.headers.get("location"), base).pathname, "/login");
+await customer.logIn("mijoz@demo.tuychi-ai.uz", "/dashboard");
+await business.logIn("hamkor@demo.tuychi-ai.uz", "/business");
+await admin.logIn("admin@demo.tuychi-ai.uz", "/admin");
+const wrongRole = await customer.request("/admin");
+assert.equal(wrongRole.status, 307);
+assert.equal(new URL(wrongRole.headers.get("location"), base).pathname, "/dashboard");
+await admin.page("/admin", "Administrator paneli");
+await customer.page("/dashboard/ai", "Tadbir yordamchisi");
+console.info("Public routes, three demo logins, role boundaries, and assistant route passed.");
+
+if (process.argv.includes("--write")) {
+  const sqlitePath = process.env.SMOKE_DATABASE_FILE;
+  assert.ok(sqlitePath && /smoke[-\w]*\.db$/i.test(sqlitePath), "Use a disposable database with a smoke*.db filename.");
+  assert.notEqual(base.port, "3000", "Run the write suite on a separate local server.");
+  const db = new DatabaseSync(sqlitePath, { readOnly: true });
+  try {
+    const region = db.prepare("SELECT id FROM Region WHERE slug = 'buxoro'").get().id;
+    const item = db.prepare("SELECT id FROM CateringItem WHERE slug = 'osh'").get().id;
+    const resource = db.prepare("SELECT r.id FROM BookableResource r JOIN Service s ON s.id = r.serviceId WHERE s.slug = 'demo-zarafshon-zali'").get().id;
+    const runNumber = db.prepare("SELECT count(*) AS count FROM Booking").get().count;
+    const date = new Date(Date.now() + (52 + runNumber) * 86_400_000).toISOString().slice(0, 10);
+    const startsAt = date + "T18:00";
+    const endsAt = date + "T22:00";
+
+    const registration = await guest.submit("/register", "Hisob yaratish", {
+      email: `smoke-${Date.now()}@example.invalid`, name: "Smoke test", password,
+    });
+    assert.equal(registration?.pathname, "/login");
+    assert.equal(registration.searchParams.get("registered"), "1");
+    const event = await customer.submit("/dashboard/events", "Tadbir yaratish", {
+      name: "Smoke Buxoro", type: "WEDDING", startsAt, endsAt, guests: 200, budgetUzs: 200_000_000, regionId: region,
+    });
+    assert.match(event?.pathname ?? "", /^\/dashboard\/events\/[^/]+$/);
+    const eventId = event.pathname.split("/").at(-1);
+    const plan = await customer.submit("/ai-planner", "Reja yaratish", {
+      prompt: "Buxoroda 200 kishilik to‘y. Byudjet 200 million so‘m.", regionId: region, group: "To‘y",
+      strategy: "BALANCED", guests: "", budget: "",
+    });
+    assert.equal(plan?.pathname, "/ai-planner");
+    assert.ok(plan.searchParams.get("plan"));
+    await customer.page(plan.pathname + plan.search, "Muvozanatli reja");
+    const applied = await customer.submit(plan.pathname + plan.search, "Tadbirga qo‘shish", { eventId, confirm: "yes" });
+    assert.equal(applied?.pathname, event.pathname);
+    await customer.page(event.pathname, "Dasturxon");
+
+    const listing = "/services/demo-zarafshon-zali";
+    const booked = await customer.submit(listing, "Bron so‘rovini yuborish", { resourceId: resource, eventId, startsAt, endsAt });
+    assert.equal(booked?.pathname, "/dashboard/bookings");
+    await business.submit("/business/bookings", ">Tasdiqlash</button>", {});
+    await customer.page("/dashboard/bookings", "Tasdiqlangan");
+    const paid = await customer.submit("/dashboard/bookings", "Demo to‘lovni tasdiqlayman", { confirmation: "yes", method: "CLICK_DEMO", result: "success" });
+    assert.equal(paid?.pathname, "/dashboard/bookings");
+    assert.ok(paid.searchParams.get("receipt"));
+    await customer.page(paid.pathname + paid.search, "Demo chek");
+    await customer.page(event.pathname, "38 000 000 so‘m");
+
+    const table = await customer.submit("/table-builder", 'name="payload"', {
+      name: "Smoke dasturxon", eventId, addToBudget: "yes", payload: JSON.stringify({
+        design: { shape: "ROUND", seats: 10, cloth: "IVORY", centerpiece: true, rotation: 0 },
+        guests: 200, budget: 45_000_000, selection: [{ itemId: item, quantity: 2 }],
+      }),
+    });
+    assert.equal(table?.pathname, "/table-builder");
+    assert.ok(table.searchParams.get("id"));
+    await customer.page(table.pathname + table.search, "Smoke dasturxon");
+    assert.equal(db.prepare("SELECT totalUzs FROM TableConfiguration WHERE id = ?").get(table.searchParams.get("id")).totalUzs, 3_696_000);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM Payment WHERE status = 'SIMULATED_SUCCESS' AND id = ?").get(paid.searchParams.get("receipt")).count, 1);
+    console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
+  } finally {
+    db.close();
+  }
+}

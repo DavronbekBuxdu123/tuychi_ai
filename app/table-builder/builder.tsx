@@ -1,0 +1,124 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { formatUzs } from "../../lib/currency";
+import { cateringTotals, cloths, tablePoint, type Cloth, type Design, type Food, type Portion, type Shape } from "../../lib/catering-core";
+import { saveTable } from "../catering-actions";
+
+const Scene = dynamic(() => import("./scene").then((module) => module.TableScene), {
+  ssr: false, loading: () => <p className="p-5">3D sahna yuklanmoqda…</p>,
+});
+const clothLabels: Record<Cloth, string> = { IVORY: "Krem", GOLD: "Oltin", ROSE: "Pushti", SAGE: "Yashil" };
+
+export type Saved = {
+  id: string; name: string; eventId: string | null; design: Design;
+  guests: number; budget: number; selection: Portion[];
+};
+type Props = { catalog: Food[]; events: { id: string; name: string; guests: number }[]; editable: boolean; saved?: Saved };
+
+export function Builder({ catalog, events, editable, saved }: Props) {
+  const [design, setDesign] = useState<Design>(saved?.design ?? { shape: "ROUND", seats: 10, cloth: "IVORY", centerpiece: true, rotation: 0 });
+  const [guests, setGuests] = useState(saved?.guests ?? 200);
+  const [budget, setBudget] = useState(saved?.budget ?? 45_000_000);
+  const [selection, setSelection] = useState<Portion[]>(saved?.selection ?? []);
+  const [show3D, setShow3D] = useState(false);
+  const [top, setTop] = useState(false);
+  const [reset, setReset] = useState(0);
+  const [notice, setNotice] = useState("");
+  const items = selection.flatMap(({ itemId, quantity }) => {
+    const item = catalog.find((product) => product.id === itemId);
+    return item ? [{ ...item, quantity }] : [];
+  });
+  const totals = cateringTotals(guests, design.seats, items, budget);
+
+  function adjust(itemId: string, delta: number) {
+    setSelection((previous) => {
+      const current = previous.find((item) => item.itemId === itemId);
+      const quantity = Math.min(100, Math.max(0, (current?.quantity ?? 0) + delta));
+      if (!quantity) return previous.filter((item) => item.itemId !== itemId);
+      if (current) return previous.map((item) => item.itemId === itemId ? { itemId, quantity } : item);
+      return [...previous, { itemId, quantity }];
+    });
+  }
+
+  function enable3D() {
+    try {
+      const context = document.createElement("canvas").getContext("webgl2");
+      if (!context) throw new Error();
+      context.getExtension("WEBGL_lose_context")?.loseContext();
+      setNotice("");
+      setShow3D(true);
+    } catch {
+      setNotice("3D bu qurilmada mavjud emas. 2D ko‘rinishdan foydalaning.");
+    }
+  }
+
+  const figures = [
+    ["Stollar soni", String(totals.tables)], ["Bir stol", formatUzs(totals.pricePerTable)],
+    ["Xizmat haqi (5%)", formatUzs(totals.fee)], ["Jami", formatUzs(totals.total)],
+    ["Mehmonga", formatUzs(totals.costPerGuest)], ["Byudjet qoldig‘i", formatUzs(totals.remaining)],
+  ] as const;
+  return <div className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <div className="space-y-4">
+      <section className="overflow-hidden rounded-3xl border border-bronze/15 bg-white">
+        <div className="flex flex-wrap gap-3 p-4 text-sm">
+          <button type="button" className="view-button" aria-pressed={!show3D} onClick={() => setShow3D(false)}>2D</button>
+          <button type="button" className="view-button" aria-pressed={show3D} onClick={enable3D}>3D</button>
+          {show3D && <><button type="button" className="view-button" onClick={() => setTop(!top)}>{top ? "Yon ko‘rinish" : "Yuqoridan"}</button><button type="button" className="view-button" onClick={() => setReset(reset + 1)}>Kamerani tiklash</button></>}
+        </div>
+        {notice && <p role="status" className="px-4 pb-3 text-sm">{notice}</p>}
+        <div className="relative aspect-[4/3] bg-[#eee2cd]">
+          {show3D ? <Scene design={design} items={items} top={top} reset={reset} /> :
+            <div aria-label="Dasturxonning yuqoridan ko‘rinishi" className="absolute inset-0">
+              <div className={`absolute left-1/2 top-1/2 h-[52%] w-[64%] -translate-1/2 border-4 border-amber-800/25 shadow-lg ${design.shape === "ROUND" ? "rounded-[50%]" : "rounded-2xl"}`} style={{ backgroundColor: cloths[design.cloth] }} />
+              {Array.from({ length: design.seats }, (_, index) => {
+                const [x, y] = tablePoint(index, design.seats, design.shape, 1);
+                const round = design.shape === "ROUND";
+                return <span aria-hidden="true" key={index} className="absolute size-4 -translate-1/2 rounded-full border border-bronze/35 bg-white" style={{ left: `${(50 + x * (round ? 28 : 18)).toFixed(4)}%`, top: `${(50 + y * (round ? 21 : 27)).toFixed(4)}%` }} />;
+              })}
+              {design.centerpiece && <span aria-hidden="true" className="absolute left-1/2 top-1/2 size-6 -translate-1/2 rounded-full bg-rose-500/75" />}
+              {items.map((item, index) => {
+                const [x, y] = tablePoint(index, items.length, "ROUND", index < 10 ? 1 : 0.58, design.rotation);
+                return <span title={item.name} key={item.id} className="absolute size-5 -translate-1/2 rounded-full border border-bronze/60 bg-amber-200" style={{ left: `${(50 + x * 20).toFixed(4)}%`, top: `${(50 + y * 14).toFixed(4)}%` }} />;
+              })}
+            </div>}
+        </div>
+      </section>
+      <section className="rounded-3xl border border-bronze/15 bg-white p-5">
+        <h2 className="mb-4 font-serif text-2xl">Stol sozlamalari</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <label className="field">Stol shakli<select value={design.shape} onChange={(event) => setDesign({ ...design, shape: event.target.value as Shape })}><option value="ROUND">Dumaloq</option><option value="RECTANGLE">To‘rtburchak</option></select></label>
+          <label className="field">O‘rinlar<select value={design.seats} onChange={(event) => setDesign({ ...design, seats: Number(event.target.value) })}>{[6, 8, 10, 12].map((seats) => <option key={seats}>{seats}</option>)}</select></label>
+          <label className="field">Dasturxon rangi<select value={design.cloth} onChange={(event) => setDesign({ ...design, cloth: event.target.value as Cloth })}>{Object.entries(clothLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
+          <label className="field">Mehmonlar<input type="number" min={1} max={10000} value={guests} onChange={(event) => setGuests(Math.min(10000, Math.max(1, Number(event.target.value))))} /></label>
+          <label className="field">Byudjet (so‘m)<input type="number" min={0} max={2147483647} value={budget} onChange={(event) => setBudget(Math.min(2147483647, Math.max(0, Number(event.target.value))))} /></label>
+          <label className="flex items-center gap-2 self-end py-3 text-sm"><input type="checkbox" checked={design.centerpiece} onChange={(event) => setDesign({ ...design, centerpiece: event.target.checked })} /> Stol bezagi</label>
+          <label className="field col-span-2">Mahsulotlar joylashuvi<input type="range" min={0} max={6.28} step={0.1} value={design.rotation} onChange={(event) => setDesign({ ...design, rotation: Number(event.target.value) })} /></label>
+        </div>
+      </section>
+      <section className="rounded-3xl border border-bronze/15 bg-white p-5">
+        <h2 className="font-serif text-2xl">Hisob</h2>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{figures.map(([label, value]) => <div key={label}><dt className="text-stone-700">{label}</dt><dd className="font-bold">{value}</dd></div>)}</dl>
+        <p className="mt-3 text-sm text-stone-700">Oxirgi stolda {totals.seatsOnLastTable} mehmon bo‘ladi. Taomnoma u stolga ham to‘liq hisoblanadi.</p>
+        {editable && <form action={saveTable} className="mt-5 grid gap-3">
+          <input type="hidden" name="payload" value={JSON.stringify({ design, guests, budget, selection })} />
+          <label className="field">Dasturxon nomi<input name="name" defaultValue={saved?.name} minLength={2} maxLength={120} required /></label>
+          <label className="field">Tadbir<select name="eventId" defaultValue={saved?.eventId ?? ""}><option value="">Tadbirsiz saqlash</option>{events.filter((event) => event.guests === guests).map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" value="yes" name="addToBudget" /> Tadbir byudjetiga taxminiy xarajat qo‘shish</label>
+          <div className="flex flex-wrap gap-2">{saved && <button className="primary-button" type="submit" name="configurationId" value={saved.id}>Yangilash</button>}<button className="primary-button" type="submit">{saved ? "Nusxa saqlash" : "Saqlash"}</button></div>
+        </form>}
+      </section>
+    </div>
+    <section className="self-start rounded-3xl border border-bronze/15 bg-white p-5">
+      <h2 className="font-serif text-3xl">Taom va ichimliklar</h2>
+      <ul className="mt-4 max-h-[50rem] divide-y divide-stone-200 overflow-auto">{catalog.map((product) => {
+        const quantity = items.find((item) => item.id === product.id)?.quantity ?? 0;
+        return <li key={product.id} className="flex justify-between gap-3 py-3">
+          <div><p className="font-semibold">{product.name}</p><p className="text-xs text-stone-700">{formatUzs(product.priceUzs)} · {product.serving} kishiga{quantity ? ` · Jami ${quantity * totals.tables} dona` : ""}</p></div>
+          <div className="flex items-center gap-2"><button className="view-button" type="button" aria-label={`${product.name} miqdorini kamaytirish`} onClick={() => adjust(product.id, -1)} disabled={!quantity}>−</button><span className="w-5 text-center text-sm">{quantity}</span><button className="view-button" type="button" aria-label={`${product.name} qo‘shish`} onClick={() => adjust(product.id, 1)} disabled={quantity === 100}>+</button></div>
+        </li>;
+      })}</ul>
+    </section>
+  </div>;
+}
