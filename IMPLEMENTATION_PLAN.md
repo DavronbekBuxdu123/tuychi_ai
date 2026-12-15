@@ -20,4 +20,4 @@ Demonstrate with a fictional future Bukhara wedding for 200 guests and a 200,000
 
 ## Brand mark update
 
-The shared header, footer, authentication and favicon mark was implemented and verified on desktop and mobile.
+The shared header, footer, authentication and favicon use the owner-supplied gold medallion.

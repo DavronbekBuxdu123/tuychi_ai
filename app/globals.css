@@ -48,8 +48,8 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .site-header { background: #fff; border-bottom: 1px solid var(--edge); position: relative; z-index: 10; }
 .site-header-inner { min-height: 76px; display:flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: inline-flex; width: fit-content; align-items: center; gap: .65rem; font-weight: 850; font-size: 1.42rem; line-height: 1; white-space: nowrap; letter-spacing: -.06em; }
-.brand-mark { display:block; flex:none; width:2.8rem; height:2.8rem; object-fit:contain; }
-.auth-brand-mark { width:3.5rem; height:3.5rem; }
+.brand-mark { display:block; flex:none; width:2.8rem; height:2.8rem; border-radius:50%; object-fit:contain; }
+.auth-brand-mark { width:4.75rem; height:4.75rem; }
 .brand-ai { color: #89500A; }
 .site-nav { display:flex; align-items:center; justify-content: flex-end; gap: clamp(.8rem,1.6vw,1.5rem); font-size: .82rem; font-weight: 700; }
 .site-nav > a:not(.site-account) { padding: .75rem 0; }

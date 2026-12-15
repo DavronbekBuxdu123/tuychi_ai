@@ -144,4 +144,4 @@ The local premium hackathon demo is ready. For a repeat presentation, start on l
 
 ## Current brand assets
 
-The web mark is public/images/tuychi-mark.webp and the browser favicon is app/icon.png. The built-in ImageGen prompt is documented in docs/PREMIUM-UI.md.
+The web mark is public/images/tuychi-mark.webp and the browser favicon is app/icon.png. The current design is the gold medallion supplied by the project owner.

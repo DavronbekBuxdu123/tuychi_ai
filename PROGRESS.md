@@ -102,3 +102,5 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 ## Brand mark
 
 Replaced the calendar logo with the Bukhara arch and heart mark. Header, footer, authentication artwork and favicon use the same mark. Production build and local Chrome desktop/mobile checks passed.
+
+Replaced the generated mark with the project owner's gold medallion image. The optimized 384 px logo and 64 px favicon were checked.
