@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SponsoredResults } from "../sponsored-results";
 import { ServiceCard } from "../catalog-components";
 import { catalogOptions, searchCatalog } from "../../lib/catalog";
 import { catalogFilters, catalogUrl } from "../../lib/catalog-filters";
@@ -35,6 +36,7 @@ export default async function ServicesPage({ searchParams }: Props) {
           <Link href="/services" className="py-3 text-sm font-semibold text-bronze underline">Tozalash</Link>
         </div>
       </form>
+      <SponsoredResults surface="SERVICES" region={filters.region} />
       <p className="mb-4 mt-10 text-sm font-medium text-stone-700">{total} ta xizmat topildi</p>
       {services.length ? (
         <form action="/services/compare">

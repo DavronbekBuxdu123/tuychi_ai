@@ -7,6 +7,7 @@ import { z } from "zod";
 import { bookingTotal } from "../lib/booking-core";
 import { slotUnavailable } from "../lib/bookings";
 import { requireRole } from "../lib/current-user";
+import { checkoutTotal, tariffDefaults } from "../lib/commerce";
 import { db } from "../lib/db";
 import { tashkentDate } from "../lib/event-budget";
 import { eventScope } from "../lib/events";
@@ -75,7 +76,9 @@ export async function reviewBooking(bookingId: string, decision: "CONFIRMED" | "
         body: booking.resource.service.name, path: "/dashboard/bookings",
       } });
       if (decision === "CONFIRMED") {
-        await tx.order.create({ data: { bookingId: booking.id, totalUzs: booking.totalUzs } });
+        const tariff = await tx.platformSetting.findUnique({ where: { key: "bookingCommissionBps" } });
+        const { commission } = checkoutTotal([{ priceUzs: booking.totalUzs, quantity: 1 }], tariff?.value ?? tariffDefaults.bookingCommissionBps);
+        await tx.order.create({ data: { bookingId: booking.id, totalUzs: booking.totalUzs, commissionUzs: commission } });
         if (booking.totalUzs > 0) {
           const planned = await tx.expense.findFirst({
             where: { eventId: booking.eventId, catalogServiceId: booking.resource.serviceId, status: "PLANNED", source: "AI" },

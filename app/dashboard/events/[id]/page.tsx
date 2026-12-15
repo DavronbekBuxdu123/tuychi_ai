@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addExpense, deleteExpense } from "../../../event-actions";
+import { LedgerChart } from "../../../ledger-chart";
 import { ExpenseEditor } from "../../../expense-editor";
 import { AccountShell } from "../../../account-shell";
 import { requireRole } from "../../../../lib/current-user";
@@ -16,6 +17,9 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
   const canEdit = event.ownerId === user.id || event.members.some((member) => member.role === "EDITOR");
   const budget = summarizeBudget(event.budgetUzs, event.guests, event.expenses);
+  const categories = new Map<string, number>();
+  for (const expense of event.expenses) categories.set(expense.category, (categories.get(expense.category) ?? 0) + expense.amountUzs);
+  const chart = Array.from(categories, ([label, value]) => ({ label, value }));
   const amounts = [
     ["Jami byudjet", event.budgetUzs], ["Rejadagi xarajatlar", budget.planned],
     ["Tasdiqlangan xarajatlar", budget.committed], ["To‘langan", budget.paid],
@@ -32,6 +36,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       <section className="mt-8"><h2 className="font-serif text-3xl">Byudjet</h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{amounts.map(([label, amount]) => <div key={label} className="rounded-2xl border border-bronze/15 bg-white p-4"><dt className="text-sm text-stone-700">{label}</dt><dd className="mt-1 font-bold">{formatUzs(amount)}</dd></div>)}</dl>
       </section>
+      {chart.length > 0 && <section className="mt-6 rounded-3xl border border-bronze/15 bg-white p-6"><h2 className="mb-3 font-serif text-2xl">Toifalar bo‘yicha xarajatlar</h2><LedgerChart data={chart} /></section>}
       <section className="mt-8 rounded-3xl border border-bronze/15 bg-white p-6">
         <h2 className="font-serif text-3xl">Xarajatlar</h2>
         {event.expenses.length === 0 && <p className="mt-4 text-stone-700">Xarajatlar hali qo‘shilmagan.</p>}

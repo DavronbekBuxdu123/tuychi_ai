@@ -55,3 +55,10 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Added regional custom cards clearly marked as demo guidance and event scoped Sarpo lists with side, price, and purchase state.
 - Applied migration 009 to the existing SQLite database. ESLint, typecheck, 18 automated tests, and production build passed.
 - Isolated production smoke confirmed favorites, rating filter, comparison, notification delivery, demo reviews, customs, and Sarpo creation and purchase state. Previous core, catering, and coordination flows still pass.
+
+## Product marketplace, advertising and tariffs
+
+- Added four fictional products, merchant product controls, customer carts and simulated checkout with transactional stock checks, order history, and admin moderation.
+- Added campaign scheduling and approval, sponsored placements and deduplicated impression/click analytics. Added configurable tariff and commission amounts and a simulated monthly business subscription.
+- Added budget and business analytics charts plus homepage links for the verified core flows.
+- Migration 010 applied to the local database. ESLint, typecheck, 19 automated tests, production build, and isolated production smoke passed. The full smoke test verified checkout stock and receipt, ad approval and tracking, tariffs, and subscription activation as well as previous flows.

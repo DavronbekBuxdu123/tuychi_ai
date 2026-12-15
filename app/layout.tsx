@@ -17,7 +17,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <nav aria-label="Asosiy menyu" className="flex flex-wrap gap-3 text-sm font-medium sm:gap-8">
               <Link href="/" className="hover:text-champagne">Bosh sahifa</Link>
               <Link href="/services" className="hover:text-champagne">Xizmatlar</Link>
-            <Link href="/ai-planner" className="hover:text-champagne">AI reja</Link>
+            <Link href="/products" className="hover:text-champagne">Mahsulotlar</Link>
+              <Link href="/ai-planner" className="hover:text-champagne">AI reja</Link>
               <Link href="/table-builder" className="hover:text-champagne">3D dasturxon</Link>
               <Link href="/invitations" className="hover:text-champagne">Taklifnomalar</Link>
               <Link href="/partners" className="hover:text-champagne">Hamkorlar</Link>

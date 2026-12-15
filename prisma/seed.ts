@@ -3,6 +3,7 @@ import { db } from "../lib/db";
 import { seedDemoAccounts } from "./demo-accounts";
 import { demoCatering } from "./catering-catalog";
 import { seedCommunity } from "./demo-community";
+import { seedCommerce } from "./demo-commerce";
 import { demoVendors } from "./demo-vendors";
 
 const regions = [
@@ -136,6 +137,7 @@ async function seed() {
   }, { timeout: 20_000 });
   await seedDemoAccounts();
   await seedCommunity();
+  await seedCommerce();
 }
 
 seed()

@@ -214,6 +214,42 @@ if (process.argv.includes("--write")) {
       await admin.page("/admin/reviews", "Demo");
       console.info("Rating filter, comparison, favorites, notifications, customs, reviews and Sarpo passed.");
     }
+    if (process.argv.includes("--commerce")) {
+      const productPath = "/products/demo-atlas-quti";
+      await guest.page("/products", "Atlas bezakli sovg‘a qutisi");
+      const oldStock = db.prepare("SELECT stock FROM Product WHERE slug = 'demo-atlas-quti'").get().stock;
+      const cart = await customer.submit(productPath, "Savatga qo‘shish", { quantity: 2 });
+      assert.equal(cart?.pathname, "/dashboard/cart");
+      const receipt = await customer.submit("/dashboard/cart", "Demo buyurtma berish", { method: "PAYME_DEMO", confirm: "yes" });
+      await customer.page(receipt.pathname + receipt.search, "Demo chek");
+      assert.equal(db.prepare("SELECT stock FROM Product WHERE slug = 'demo-atlas-quti'").get().stock, oldStock - 2);
+      assert.equal(db.prepare("SELECT totalUzs FROM ProductOrder WHERE id = ?").get(receipt.searchParams.get("receipt")).totalUzs, 150_000);
+
+      const serviceId = db.prepare("SELECT id FROM Service WHERE slug = 'demo-zarafshon-zali'").get().id;
+      const campaignName = `Smoke reklama ${runNumber}`;
+      const startDay = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+      const endDay = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+      await business.submit("/business/advertising", "Kampaniya yaratish", {
+        name: campaignName, format: "BANNER", target: "service:" + serviceId, regionId: "", budgetUzs: 100_000,
+        start: startDay + "T00:00", end: endDay + "T23:00",
+      });
+      await admin.submit("/admin/advertising", ">Tasdiqlash</button>", {});
+      await guest.page("/", campaignName);
+      const id = db.prepare("SELECT id FROM Campaign WHERE name = ?").get(campaignName).id;
+      for (let count = 0; count < 2; count++) {
+        assert.equal((await guest.request("/api/ads/" + id, { method: "POST" })).status, 204);
+        const click = await guest.request("/ad/" + id);
+        assert.equal(click.status, 307);
+        assert.equal(new URL(click.headers.get("location"), base).pathname, "/services/demo-zarafshon-zali");
+      }
+      assert.equal(db.prepare("SELECT COUNT(*) AS count FROM Advertisement WHERE campaignId = ?").get(id).count, 2);
+      await business.page("/business/advertising", "Ko‘rish:");
+      await business.page("/business/analytics", "Hamkor analitikasi");
+      await admin.page("/admin/settings", "Tariflar va komissiyalar");
+      await business.submit("/business/settings", "Faollashtirish", { confirm: "yes" });
+      await business.page("/business/settings", "Faol");
+      console.info("Product stock and demo checkout, campaign moderation and tracking, charts, tariffs and demo subscription passed.");
+    }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {
     db.close();

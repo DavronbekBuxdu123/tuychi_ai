@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Region {
+  campaigns Campaign[]
   customs RegionalCustom[]
   id        String     @id @default(cuid())
   slug      String     @unique
@@ -30,6 +31,7 @@ model District {
 }
 
 model Category {
+  products Product[]
   id        String    @id @default(cuid())
   slug      String    @unique
   name      String
@@ -42,6 +44,9 @@ model Category {
 }
 
 model BusinessProfile {
+  subscription BusinessSubscription?
+  products Product[]
+  campaigns Campaign[]
   cateringRequests CateringRequest[]
   id        String    @id @default(cuid())
   slug      String    @unique
@@ -65,6 +70,7 @@ enum PricingUnit {
 }
 
 model Service {
+  campaigns Campaign[]
   favorites Favorite[]
   reviews Review[]
   ratingAverage Float @default(0)
@@ -108,6 +114,8 @@ enum BusinessStatus {
 }
 
 model User {
+  cartItems CartItem[]
+  productOrders ProductOrder[]
   favorites Favorite[]
   reviews Review[]
   notifications Notification[]
@@ -328,6 +336,7 @@ model Booking {
 }
 
 model Order {
+  commissionUzs Int @default(0)
   review Review?
   id         String @id @default(cuid())
   bookingId  String @unique
@@ -627,4 +636,134 @@ model SarpoItem {
   list      SarpoList @relation(fields: [listId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   @@index([listId])
+}
+
+model Product {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  description String
+  categoryId  String
+  businessId  String
+  priceUzs    Int
+  stock       Int
+  isPublished Boolean @default(false)
+  isSuspended Boolean @default(false)
+  category    Category @relation(fields: [categoryId], references: [id])
+  business    BusinessProfile @relation(fields: [businessId], references: [id])
+  images      ProductImage[]
+  cartItems   CartItem[]
+  orderItems  ProductOrderItem[]
+  campaigns   Campaign[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([isPublished, categoryId])
+  @@index([businessId])
+}
+
+model ProductImage {
+  id        String @id @default(cuid())
+  productId String
+  path      String
+  alt       String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model CartItem {
+  userId    String
+  productId String
+  quantity  Int
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  @@id([userId, productId])
+}
+
+model ProductOrder {
+  id            String @id @default(cuid())
+  userId        String
+  totalUzs      Int
+  commissionUzs Int
+  method        PaymentMethod
+  reference     String @unique
+  user          User @relation(fields: [userId], references: [id])
+  items         ProductOrderItem[]
+  createdAt     DateTime @default(now())
+  @@index([userId, createdAt])
+}
+
+model ProductOrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  productId   String
+  name        String
+  unitUzs     Int
+  quantity    Int
+  order       ProductOrder @relation(fields: [orderId], references: [id])
+  product     Product @relation(fields: [productId], references: [id])
+  @@index([orderId])
+}
+
+enum CampaignFormat {
+  BANNER
+  SPONSORED_SERVICE
+  SPONSORED_PRODUCT
+  FEATURED_BUSINESS
+  PRIORITY_SEARCH
+}
+
+enum CampaignStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAUSED
+}
+
+model Campaign {
+  id          String @id @default(cuid())
+  businessId  String
+  serviceId   String?
+  productId   String?
+  regionId    String?
+  name        String
+  format      CampaignFormat
+  budgetUzs   Int
+  startsAt    DateTime
+  endsAt      DateTime
+  status      CampaignStatus @default(PENDING)
+  business    BusinessProfile @relation(fields: [businessId], references: [id])
+  service     Service? @relation(fields: [serviceId], references: [id])
+  product     Product? @relation(fields: [productId], references: [id])
+  region      Region? @relation(fields: [regionId], references: [id])
+  metrics     Advertisement[]
+  createdAt   DateTime @default(now())
+  @@index([status, startsAt, endsAt])
+}
+
+enum AdMetricType {
+  IMPRESSION
+  CLICK
+}
+
+model Advertisement {
+  campaignId String
+  visitKey   String
+  type       AdMetricType
+  createdAt  DateTime @default(now())
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  @@id([campaignId, visitKey, type])
+}
+
+model PlatformSetting {
+  key       String @id
+  value     Int
+  updatedAt DateTime @updatedAt
+}
+
+model BusinessSubscription {
+  businessId String @id
+  amountUzs  Int
+  startsAt   DateTime
+  endsAt     DateTime
+  isActive   Boolean @default(true)
+  business   BusinessProfile @relation(fields: [businessId], references: [id], onDelete: Cascade)
 }
