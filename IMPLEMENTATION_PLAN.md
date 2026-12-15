@@ -17,3 +17,7 @@
 | Release | 10. Neon and Vercel | In progress | Preserve the SQLite checkpoint. Verify PostgreSQL integrity and demo roles, prepare GitHub import, then verify the public Vercel deployment. |
 
 Demonstrate with a fictional future Bukhara wedding for 200 guests and a 200,000,000 UZS budget. The core flow connects plan, booking, payment, budget, and catering through persistent records. See the brief for exact seed targets and the full demonstration flow.
+
+## Brand mark update
+
+The shared header, footer, authentication and favicon mark was implemented and verified on desktop and mobile.

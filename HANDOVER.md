@@ -141,3 +141,7 @@ The browser test creates screenshot evidence and turns on the public invitation 
 ## Next implementation step
 
 The local premium hackathon demo is ready. For a repeat presentation, start on localhost and enable demo sign-in through the explicit environment flag from the README. For the next development pass, implement event editing and service attachment with existing event access checks, then extend the release suite. Follow [DEMO.md](DEMO.md) to present the verified demo.
+
+## Current brand assets
+
+The web mark is public/images/tuychi-mark.webp and the browser favicon is app/icon.png. The built-in ImageGen prompt is documented in docs/PREMIUM-UI.md.

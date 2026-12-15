@@ -1,9 +1,13 @@
-import { CalendarHeart } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+
+export function BrandMark({ className = "" }: { className?: string }) {
+  return <Image className={`brand-mark ${className}`} src="/images/tuychi-mark.webp" width={48} height={48} alt="" unoptimized />;
+}
 
 export function Brand() {
   return <Link href="/" className="brand" aria-label="To‘ychi AI — bosh sahifa">
-    <span className="brand-mark"><CalendarHeart size={23} strokeWidth={1.7} aria-hidden="true" /></span>
+    <BrandMark />
     <span>To‘ychi<span className="brand-ai"> AI</span></span>
   </Link>;
 }

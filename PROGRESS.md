@@ -98,3 +98,7 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Verified completed Neon seed with 2 finished migrations, 14 regions, 41 services, 4 products, 3 menus and 3 role users. Public pages and all three real account logins passed on a locally hosted production build connected to Neon.
 - Published the deployment code on GitHub `main` at `b2469e4` after owner authorization. The owner will import it into Vercel. Vercel URL verification, custom domain and the optional live Groq path remain pending.
 - Confirmed the SQLite fallback serves the marketplace at http://localhost:3007. The original database passed its read-only integrity and foreign key checks.
+
+## Brand mark
+
+Replaced the calendar logo with the Bukhara arch and heart mark. Header, footer, authentication artwork and favicon use the same mark. Production build and local Chrome desktop/mobile checks passed.
