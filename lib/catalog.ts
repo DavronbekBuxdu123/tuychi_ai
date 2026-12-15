@@ -1,3 +1,4 @@
+import { containsText } from "./database-url";
 import type { Prisma } from "../generated/prisma/client";
 import { tashkentDate } from "./event-budget";
 import { db } from "./db";
@@ -37,10 +38,10 @@ export async function searchCatalog(filters: CatalogFilters) {
     business: { status: "APPROVED" },
     ...(keyword ? {
       OR: [
-        { name: { contains: keyword } },
-        { description: { contains: keyword } },
-        { slug: { contains: slugKeyword || keyword } },
-        { business: { name: { contains: keyword } } },
+        { name: containsText(keyword) },
+        { description: containsText(keyword) },
+        { slug: containsText(slugKeyword || keyword) },
+        { business: { name: containsText(keyword) } },
       ],
     } : {}),
     category: filters.category ? { slug: filters.category } : undefined,

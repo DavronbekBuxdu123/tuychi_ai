@@ -84,3 +84,10 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Fixed charts extending beyond three mobile pages and added a brand favicon. Next.js browser tests use a separate ignored output directory so production builds can run independently.
 - Lint, typecheck, 21 tests, production build and the full release, operations and production smoke suite passed. Chrome inspected 120 visits at 1440 × 1000 and 390 × 844 and passed the three role logins, mobile menus, help dialog, food filters and totals, and WebGL. Saved 29 screenshots from the disposable database. The main SQLite database passed read-only integrity and foreign key checks.
 - Live Groq and real payment gateways were outside verification. Next, implement event editing and direct service attachment with existing event access checks.
+
+## Neon and Vercel preparation
+
+- Preserved the verified SQLite demo on branch `demo-day-sqlite` at `807dde4`. The existing eleven SQLite migrations and database records remain available locally.
+- Applied the two PostgreSQL migrations to Neon. Both migrations and two seed runs passed on disposable PostgreSQL 17. Direct PostgreSQL regression checks passed for concurrent booking and availability writes, adjacent slots, payment uniqueness and amount constraints.
+- The first online seed reached its transaction timeout. Retrying with the direct connection and an increased seed timeout. Production credentials are generated locally and ignored by Git. The Vercel import and public URL are pending.
+- Scanned deployment dependencies and pinned the patched Effect version through the Prisma CLI dependency. npm audit reported zero vulnerabilities.

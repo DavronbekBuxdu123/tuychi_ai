@@ -1,3 +1,4 @@
+import { containsText } from "../../lib/database-url";
 import { ArrowUpRight, CalendarDays, ClipboardList, ShieldCheck, Store, Users, Wallet } from "lucide-react";
 import { WorkspaceMetrics } from "../../components/workspace-metrics";
 import Link from "next/link";
@@ -15,8 +16,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const [userCount, businessCount, events, bookings, payments, businesses, accounts] = await Promise.all([
     db.user.count(), db.businessProfile.count(), db.event.count(), db.booking.count(),
     db.payment.aggregate({ where: { status: "SIMULATED_SUCCESS" }, _sum: { amountUzs: true } }),
-    db.businessProfile.findMany({ where: query ? { name: { contains: query } } : {}, orderBy: [{ status: "desc" }, { name: "asc" }], take: 40 }),
-    db.user.findMany({ where: query ? { OR: [{ name: { contains: query } }, { email: { contains: query } }] } : {}, select: { id: true, name: true, email: true, role: true, isActive: true }, orderBy: { createdAt: "desc" }, take: 40 }),
+    db.businessProfile.findMany({ where: query ? { name: containsText(query) } : {}, orderBy: [{ status: "desc" }, { name: "asc" }], take: 40 }),
+    db.user.findMany({ where: query ? { OR: [{ name: containsText(query) }, { email: containsText(query) }] } : {}, select: { id: true, name: true, email: true, role: true, isActive: true }, orderBy: { createdAt: "desc" }, take: 40 }),
   ]);
 
   const stats = [

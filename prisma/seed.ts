@@ -135,7 +135,7 @@ async function seed() {
         update: {},
       });
     }
-  }, { timeout: 20_000 });
+  }, { timeout: 480_000 });
   await seedDemoAccounts();
   await seedCommunity();
   await seedCommerce();

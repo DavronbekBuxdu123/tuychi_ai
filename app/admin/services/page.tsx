@@ -1,3 +1,4 @@
+import { containsText } from "../../../lib/database-url";
 import { requireRole } from "../../../lib/current-user";
 import { db } from "../../../lib/db";
 import { AccountShell } from "../../account-shell";
@@ -9,7 +10,7 @@ export default async function AdminServices({ searchParams }: { searchParams: Pr
   const q = String(query.q ?? "").trim().slice(0, 100);
   const page = Math.min(1000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
   const items = await db.service.findMany({
-    where: q ? { name: { contains: q } } : {},
+    where: q ? { name: containsText(q) } : {},
     include: { business: { select: { name: true } } },
     orderBy: { name: "asc" }, take: 25, skip: (page - 1) * 25,
   });

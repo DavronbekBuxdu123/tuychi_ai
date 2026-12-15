@@ -60,3 +60,7 @@ npm.cmd run start
 `scripts/smoke.mjs` ishlayotgan serverni talab qiladi. To‘liq yozuv sinovi uchun alohida baza va portdan foydalaning. Aniq buyruqlar [HANDOVER.md](HANDOVER.md) faylida.
 
 Hackathon namoyishi bosqichlari [DEMO.md](DEMO.md) faylida. Yangilangan sahifalarning desktop va mobil ko‘rinishlari [skrinshotlar galereyasida](docs/screenshots/README.md).
+
+## Production
+
+Neon PostgreSQL va Vercel uchun migratsiya, uch rol hisobi va GitHub importi qadamlari [deploy yo‘riqnomasida](docs/DEPLOYMENT.md). Mahalliy namoyish uchun SQLite va `demo-day-sqlite` Git branchi saqlangan.

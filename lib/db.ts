@@ -1,11 +1,14 @@
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
-import { databaseUrl } from "./database-url";
+import { databaseUrl, isPostgresUrl } from "./database-url";
 
 export function createDatabaseClient() {
-  return new PrismaClient({
-    adapter: new PrismaBetterSqlite3({ url: databaseUrl() }),
-  });
+  const url = databaseUrl();
+  const adapter = isPostgresUrl(url)
+    ? new PrismaPg({ connectionString: url, max: 3, connectionTimeoutMillis: 10_000 })
+    : new PrismaBetterSqlite3({ url });
+  return new PrismaClient({ adapter });
 }
 
 const runtime = globalThis as typeof globalThis & { tuychiDb?: PrismaClient };

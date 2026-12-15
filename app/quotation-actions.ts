@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "../lib/current-user";
-import { db } from "../lib/db";
+import { financialTransaction } from "../lib/db-transaction";
 import { eventScope } from "../lib/events";
 
 export async function sendCateringRequest(configurationId: string, form: FormData) {
@@ -12,7 +12,7 @@ export async function sendCateringRequest(configurationId: string, form: FormDat
   const businessId = String(form.get("businessId") ?? "");
   if (!businessId || businessId.length > 100) notFound();
 
-  await db.$transaction(async (tx) => {
+  await financialTransaction(async (tx) => {
     const config = await tx.tableConfiguration.findFirst({
       where: { id: configurationId, userId: user.id },
       include: { items: { include: { item: { select: { name: true } } } }, requests: { select: { status: true } } },
@@ -40,7 +40,7 @@ export async function sendCateringQuote(requestId: string, form: FormData) {
   const user = await requireRole("BUSINESS");
   const parsed = quote.safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect("/business/catering?error=quote");
-  await db.$transaction(async (tx) => {
+  await financialTransaction(async (tx) => {
     const request = await tx.cateringRequest.findFirst({
       where: { id: requestId, business: { ownerId: user.id, status: "APPROVED" }, status: { in: ["REQUESTED", "QUOTED"] } },
       select: { quoteUzs: true, quoteNote: true, configuration: { select: { id: true, userId: true, name: true } } },
@@ -70,7 +70,7 @@ export async function sendCateringQuote(requestId: string, form: FormData) {
 export async function acceptCateringQuote(requestId: string, form: FormData) {
   const user = await requireRole("CUSTOMER");
   if (form.get("confirm") !== "yes") notFound();
-  const configurationId = await db.$transaction(async (tx) => {
+  const configurationId = await financialTransaction(async (tx) => {
     const request = await tx.cateringRequest.findFirst({
       where: { id: requestId, status: "QUOTED", configuration: { userId: user.id }, business: { status: "APPROVED" } },
       include: { configuration: { select: { id: true, name: true, eventId: true } } },

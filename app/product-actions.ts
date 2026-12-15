@@ -7,6 +7,7 @@ import { z } from "zod";
 import { checkoutTotal, tariffDefaults } from "../lib/commerce";
 import { requireRole } from "../lib/current-user";
 import { db } from "../lib/db";
+import { financialTransaction } from "../lib/db-transaction";
 
 const fields = z.object({
   name: z.string().trim().min(2).max(120), description: z.string().trim().min(8).max(1600),
@@ -66,7 +67,7 @@ export async function checkoutCart(form: FormData) {
   const parsed = z.object({ method: z.enum(["CLICK_DEMO", "PAYME_DEMO", "CASH"]), confirm: z.literal("yes") }).safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect("/dashboard/cart?error=payment");
 
-  const order = await db.$transaction(async (tx) => {
+  const order = await financialTransaction(async (tx) => {
     const lines = await tx.cartItem.findMany({ where: { userId: user.id }, include: { product: true } });
     if (!lines.length) redirect("/dashboard/cart?error=empty");
     const rate = await tx.platformSetting.findUnique({ where: { key: "marketplaceCommissionBps" } });

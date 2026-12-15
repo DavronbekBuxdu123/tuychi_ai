@@ -1,8 +1,14 @@
 # Tuychi AI handover
 
+## Production deployment
+
+Both PostgreSQL migrations were applied to the Neon database. The separate SQLite migration chain and the `demo-day-sqlite` checkpoint at `807dde4` preserve the local demo. The Neon seed uses distinct credentials. The first attempt reached the network transaction timeout, and the retry uses the direct connection with a longer seed-only timeout.
+
+For GitHub import, environment variables, deployment verification and rollback instructions, see [DEPLOYMENT.md](docs/DEPLOYMENT.md). The public Vercel URL is pending project import and verification.
+
 ## Current architecture
 
-Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prisma 7 uses persistent SQLite via the better-sqlite3 adapter. Public catalog queries are in `lib/catalog.ts`. Server actions under `app/` handle validated mutations, and role and event access rules live in `lib/current-user.ts` and `lib/events.ts`. Three.js, React Three Fiber, and Drei load on demand from the table builder. The 2D view is the default.
+Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prisma 7 selects SQLite with the better-sqlite3 adapter locally or Neon PostgreSQL with the pg adapter from DATABASE_URL. The two migration histories are independent. Public catalog queries are in `lib/catalog.ts`. Server actions under `app/` handle validated mutations, and role and event access rules live in `lib/current-user.ts` and `lib/events.ts`. Three.js, React Three Fiber, and Drei load on demand from the table builder. The 2D view is the default.
 
 ## Completed features and verification
 

@@ -1,3 +1,4 @@
+import { containsText } from "../../lib/database-url";
 import { SponsoredResults } from "../sponsored-results";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
@@ -14,7 +15,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
       where: {
         isPublished: true, isSuspended: false, business: { status: "APPROVED" },
         category: category ? { slug: category } : undefined,
-        OR: term ? [{ name: { contains: term } }, { description: { contains: term } }] : undefined,
+        OR: term ? [{ name: containsText(term) }, { description: containsText(term) }] : undefined,
       },
       include: { business: { select: { name: true, isDemo: true } }, category: { select: { name: true } }, images: { take: 1, orderBy: { id: "asc" }, select: { path: true, alt: true } } },
       orderBy: [{ createdAt: "desc" }, { slug: "asc" }], take: 60,

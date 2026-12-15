@@ -4,9 +4,38 @@ import sharp from "sharp";
 import { DatabaseSync } from "node:sqlite";
 
 const base = new URL(process.env.SMOKE_URL ?? "http://localhost:3000");
-const password = process.env.DEMO_PASSWORD;
+const postgresSmoke = process.argv.includes("--postgres");
+const password = process.env.DEMO_PASSWORD || (postgresSmoke ? process.env.DEPLOY_CUSTOMER_PASSWORD : undefined);
 assert.ok(password, "Set DEMO_PASSWORD locally and seed accounts first.");
 assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Smoke tests must target a local server.");
+
+async function fixtureReader() {
+  if (!postgresSmoke) {
+    const filename = process.env.SMOKE_DATABASE_FILE;
+    assert.ok(filename && /smoke[-\w]*\.db$/i.test(filename), "Use a disposable smoke*.db SQLite file.");
+    const database = new DatabaseSync(filename, { readOnly: true });
+    return {
+      get: (sql, ...params) => database.prepare(sql).get(...params),
+      all: (sql, ...params) => database.prepare(sql).all(...params),
+      close: () => database.close(),
+    };
+  }
+  const url = new URL(process.env.DATABASE_URL);
+  assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) && /^\/smoke[_-]/.test(url.pathname),
+    "Use a disposable local PostgreSQL database with a smoke_ prefix.");
+  const { createDatabaseClient } = await import("../lib/db.ts");
+  const database = createDatabaseClient();
+  function all(sql, ...params) {
+    let position = 0;
+    // SQLite accepts unquoted mixed-case identifiers. Quote the same names on PostgreSQL.
+    const postgresSql = sql.split(/('[^']*')/).map((segment, index) => index % 2 ? segment
+      : segment.replace(/\b(?=[A-Za-z]*[A-Z])(?=[A-Za-z]*[a-z])[A-Za-z]+\b/g, (identifier) => `"${identifier}"`)
+        .replace(/COUNT\(\*\)/gi, "COUNT(*)::integer")
+        .replace(/\?/g, () => "$" + ++position)).join("");
+    return database.$queryRawUnsafe(postgresSql, ...params);
+  }
+  return { get: async (...args) => (await all(...args))[0], all, close: () => database.$disconnect() };
+}
 
 function unescape(value) {
   const entities = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">" };
@@ -43,18 +72,18 @@ function session() {
     return html;
   }
 
-  async function credentials(email) {
+  async function credentials(email, accountPassword = password) {
     const csrf = await request("/api/auth/csrf");
     assert.equal(csrf.status, 200);
     const { csrfToken } = await csrf.json();
     return request("/api/auth/callback/credentials", {
       method: "POST",
-      body: new URLSearchParams({ csrfToken, email, password, callbackUrl: new URL("/account", base).href }),
+      body: new URLSearchParams({ csrfToken, email, password: accountPassword, callbackUrl: new URL("/account", base).href }),
     });
   }
 
-  async function logIn(email, destination) {
-    const result = await credentials(email);
+  async function logIn(email, destination, accountPassword) {
+    const result = await credentials(email, accountPassword);
     assert.equal(result.status, 302);
     assert.equal(new URL(result.headers.get("location"), base).pathname, "/account");
     const account = await request("/account");
@@ -97,8 +126,8 @@ for (const [path, label] of [
 const protectedAdmin = await guest.request("/admin");
 assert.equal(protectedAdmin.status, 307);
 assert.equal(new URL(protectedAdmin.headers.get("location"), base).pathname, "/login");
-await customer.logIn("mijoz@demo.tuychi-ai.uz", "/dashboard");
-await business.logIn("hamkor@demo.tuychi-ai.uz", "/business");
+await customer.logIn(process.env.DEPLOY_CUSTOMER_EMAIL || "mijoz@demo.tuychi-ai.uz", "/dashboard", process.env.DEPLOY_CUSTOMER_PASSWORD);
+await business.logIn(process.env.DEPLOY_BUSINESS_EMAIL || "hamkor@demo.tuychi-ai.uz", "/business", process.env.DEPLOY_BUSINESS_PASSWORD);
 if (process.argv.includes("--production")) {
   const login = await guest.page("/login", "Hisobga kirish");
   assert.ok(!login.includes("Mahalliy demo hisoblari"));
@@ -106,9 +135,9 @@ if (process.argv.includes("--production")) {
   assert.equal(rejected.status, 302);
   assert.notEqual(new URL(rejected.headers.get("location"), base).pathname, "/account");
   assert.equal(new URL((await guest.request("/admin")).headers.get("location"), base).pathname, "/login");
-  assert.ok(process.env.SMOKE_ADMIN_EMAIL, "Set SMOKE_ADMIN_EMAIL to the isolated production test administrator.");
+  assert.ok(process.env.DEPLOY_ADMIN_EMAIL || process.env.SMOKE_ADMIN_EMAIL, "Set SMOKE_ADMIN_EMAIL to the isolated production test administrator.");
 }
-await admin.logIn(process.env.SMOKE_ADMIN_EMAIL || "admin@demo.tuychi-ai.uz", "/admin");
+await admin.logIn(process.env.DEPLOY_ADMIN_EMAIL || process.env.SMOKE_ADMIN_EMAIL || "admin@demo.tuychi-ai.uz", "/admin", process.env.DEPLOY_ADMIN_PASSWORD);
 await customer.page("/dashboard", "Mijoz kabineti");
 await business.page("/business", "Hamkor kabineti");
 const wrongRole = await customer.request("/admin");
@@ -119,15 +148,13 @@ await customer.page("/dashboard/ai", "Tadbir yordamchisi");
 console.info("Public routes, three demo logins, role boundaries, and assistant route passed.");
 
 if (process.argv.includes("--write")) {
-  const sqlitePath = process.env.SMOKE_DATABASE_FILE;
-  assert.ok(sqlitePath && /smoke[-\w]*\.db$/i.test(sqlitePath), "Use a disposable database with a smoke*.db filename.");
   assert.notEqual(base.port, "3000", "Run the write suite on a separate local server.");
-  const db = new DatabaseSync(sqlitePath, { readOnly: true });
+  const queries = await fixtureReader();
   try {
-    const region = db.prepare("SELECT id FROM Region WHERE slug = 'buxoro'").get().id;
-    const item = db.prepare("SELECT id FROM CateringItem WHERE slug = 'osh'").get().id;
-    const resource = db.prepare("SELECT r.id FROM BookableResource r JOIN Service s ON s.id = r.serviceId WHERE s.slug = 'demo-zarafshon-zali'").get().id;
-    const runNumber = db.prepare("SELECT count(*) AS count FROM Booking").get().count;
+    const region = (await queries.get("SELECT id FROM Region WHERE slug = 'buxoro'")).id;
+    const item = (await queries.get("SELECT id FROM CateringItem WHERE slug = 'osh'")).id;
+    const resource = (await queries.get("SELECT r.id FROM BookableResource r JOIN Service s ON s.id = r.serviceId WHERE s.slug = 'demo-zarafshon-zali'")).id;
+    const runNumber = (await queries.get("SELECT count(*) AS count FROM Booking")).count;
     const date = new Date(Date.now() + (52 + runNumber) * 86_400_000).toISOString().slice(0, 10);
     const startsAt = date + "T18:00";
     const endsAt = date + "T22:00";
@@ -173,11 +200,11 @@ if (process.argv.includes("--write")) {
     assert.equal(table?.pathname, "/table-builder");
     assert.ok(table.searchParams.get("id"));
     await customer.page(table.pathname + table.search, "Smoke dasturxon");
-    assert.equal(db.prepare("SELECT totalUzs FROM TableConfiguration WHERE id = ?").get(table.searchParams.get("id")).totalUzs, 3_696_000);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM Payment WHERE status = 'SIMULATED_SUCCESS' AND id = ?").get(paid.searchParams.get("receipt")).count, 1);
+    assert.equal((await queries.get("SELECT totalUzs FROM TableConfiguration WHERE id = ?", table.searchParams.get("id"))).totalUzs, 3_696_000);
+    assert.equal((await queries.get("SELECT COUNT(*) AS count FROM Payment WHERE status = 'SIMULATED_SUCCESS' AND id = ?", paid.searchParams.get("receipt"))).count, 1);
     if (process.argv.includes("--quote")) {
       const tablePath = table.pathname + table.search;
-      const businessId = db.prepare("SELECT id FROM BusinessProfile WHERE slug = 'demo-zarafshon-zali'").get().id;
+      const businessId = (await queries.get("SELECT id FROM BusinessProfile WHERE slug = 'demo-zarafshon-zali'")).id;
       const requested = await customer.submit(tablePath, "Dasturxonni hamkorga yuborish", { businessId });
       assert.equal(requested?.pathname, "/table-builder");
       await business.submit("/business/catering", "Narx taklifini yuborish", { totalUzs: 4_100_000, note: "Smoke quote" });
@@ -185,13 +212,13 @@ if (process.argv.includes("--write")) {
       if (process.argv.includes("--operations")) {
         await customer.page("/dashboard/notifications", "Katering narx taklifi");
         await business.submit("/business/catering", "Narx taklifini yuborish", { totalUzs: 4_100_000, note: "Smoke quote" });
-        const notice = db.prepare("SELECT COUNT(*) AS count FROM Notification WHERE path = ?").get(tablePath);
+        const notice = (await queries.get("SELECT COUNT(*) AS count FROM Notification WHERE path = ?", tablePath));
         assert.equal(notice.count, 1);
       }
       const accepted = await customer.submit(tablePath, "Taklifni tasdiqlayman", { confirm: "yes" });
       assert.equal(accepted?.pathname, "/table-builder");
       await customer.page(tablePath, "Buyurtma tasdiqlandi");
-      const expense = db.prepare("SELECT amountUzs, status FROM Expense WHERE tableConfigurationId = ?").get(table.searchParams.get("id"));
+      const expense = (await queries.get("SELECT amountUzs, status FROM Expense WHERE tableConfigurationId = ?", table.searchParams.get("id")));
       assert.equal(expense.amountUzs, 4_100_000);
       assert.equal(expense.status, "COMMITTED");
       console.info("Catering request, quote, acceptance, and committed budget update passed.");
@@ -200,14 +227,14 @@ if (process.argv.includes("--write")) {
       const coordination = event.pathname + "/coordination";
       await customer.page(coordination, "Mehmonlar sonini aniqlang");
       await customer.submit(coordination, "Stol qo‘shish", { label: "Smoke stol", capacity: 2 });
-      const seating = db.prepare("SELECT id FROM SeatingTable WHERE eventId = ?").get(eventId);
+      const seating = (await queries.get("SELECT id FROM SeatingTable WHERE eventId = ?", eventId));
       await customer.submit(coordination, "Mehmon qo‘shish", { name: "Smoke mehmon", contact: "", groupName: "Oila", rsvp: "CONFIRMED", plusOnes: 1, notes: "", tableId: seating.id });
       await customer.submit(coordination, "Dasturga qo‘shish", { title: "Kirish marosimi", notes: "", startsAt });
       await customer.submit(coordination, "Taklifnomani saqlash", {
         title: "Smoke taklifnoma", hosts: "Demo mezbonlar", address: "Buxoro", message: "Sizni tadbirimizga taklif qilamiz.",
         template: "GOLD", accent: "#89500a", startsAt, isPublic: "yes",
       });
-      const invitation = db.prepare("SELECT token FROM DigitalInvitation WHERE eventId = ?").get(eventId);
+      const invitation = (await queries.get("SELECT token FROM DigitalInvitation WHERE eventId = ?", eventId));
       const qrPage = await customer.page(coordination, "Ochiq taklifnomani ko‘rish");
       assert.ok(qrPage.includes("data:image/png;base64,"));
       const publicPath = "/invitation/" + invitation.token;
@@ -225,29 +252,29 @@ if (process.argv.includes("--write")) {
       const listing = "/services/demo-zarafshon-zali";
       await customer.submit(listing, "Saralanganlarga qo‘shish", {});
       await customer.page("/dashboard/favorites", "Zarafshon");
-      const compare = db.prepare("SELECT id FROM Service WHERE slug IN ('demo-zarafshon-zali','demo-karvon-foto') ORDER BY slug").all();
+      const compare = (await queries.all("SELECT id FROM Service WHERE slug IN ('demo-zarafshon-zali','demo-karvon-foto') ORDER BY slug"));
       await guest.page(`/services/compare?id=${compare[0].id}&id=${compare[1].id}`, "Taqqoslash".toLowerCase());
       await customer.page("/dashboard/notifications", "Bron tasdiqlandi");
       const sarpo = event.pathname + "/sarpo";
       await customer.submit(sarpo, "Sarpo qo‘shish", { name: "Smoke sarpo", priceUzs: 400_000, side: "BRIDE" });
       await customer.page(sarpo, "Smoke sarpo");
       await customer.submit(sarpo, "Olindi deb belgilash", {});
-      assert.equal(db.prepare("SELECT purchased FROM SarpoItem WHERE name = 'Smoke sarpo' ORDER BY createdAt DESC LIMIT 1").get().purchased, 1);
+      assert.equal(Boolean((await queries.get("SELECT purchased FROM SarpoItem WHERE name = 'Smoke sarpo' ORDER BY createdAt DESC LIMIT 1")).purchased), true);
       await admin.page("/admin/reviews", "Demo");
       console.info("Rating filter, comparison, favorites, notifications, customs, reviews and Sarpo passed.");
     }
     if (process.argv.includes("--commerce")) {
       const productPath = "/products/demo-atlas-quti";
       await guest.page("/products", "Atlas bezakli sovg‘a qutisi");
-      const oldStock = db.prepare("SELECT stock FROM Product WHERE slug = 'demo-atlas-quti'").get().stock;
+      const oldStock = (await queries.get("SELECT stock FROM Product WHERE slug = 'demo-atlas-quti'")).stock;
       const cart = await customer.submit(productPath, "Savatga qo‘shish", { quantity: 2 });
       assert.equal(cart?.pathname, "/dashboard/cart");
       const receipt = await customer.submit("/dashboard/cart", "Demo buyurtma berish", { method: "PAYME_DEMO", confirm: "yes" });
       await customer.page(receipt.pathname + receipt.search, "Demo chek");
-      assert.equal(db.prepare("SELECT stock FROM Product WHERE slug = 'demo-atlas-quti'").get().stock, oldStock - 2);
-      assert.equal(db.prepare("SELECT totalUzs FROM ProductOrder WHERE id = ?").get(receipt.searchParams.get("receipt")).totalUzs, 150_000);
+      assert.equal((await queries.get("SELECT stock FROM Product WHERE slug = 'demo-atlas-quti'")).stock, oldStock - 2);
+      assert.equal((await queries.get("SELECT totalUzs FROM ProductOrder WHERE id = ?", receipt.searchParams.get("receipt"))).totalUzs, 150_000);
 
-      const serviceId = db.prepare("SELECT id FROM Service WHERE slug = 'demo-zarafshon-zali'").get().id;
+      const serviceId = (await queries.get("SELECT id FROM Service WHERE slug = 'demo-zarafshon-zali'")).id;
       const campaignName = `Smoke reklama ${runNumber}`;
       const startDay = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
       const endDay = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
@@ -257,14 +284,14 @@ if (process.argv.includes("--write")) {
       });
       await admin.submit("/admin/advertising", ">Tasdiqlash</button>", {});
       await guest.page("/", campaignName);
-      const id = db.prepare("SELECT id FROM Campaign WHERE name = ?").get(campaignName).id;
+      const id = (await queries.get("SELECT id FROM Campaign WHERE name = ?", campaignName)).id;
       for (let count = 0; count < 2; count++) {
         assert.equal((await guest.request("/api/ads/" + id, { method: "POST" })).status, 204);
         const click = await guest.request("/ad/" + id);
         assert.equal(click.status, 307);
         assert.equal(new URL(click.headers.get("location"), base).pathname, "/services/demo-zarafshon-zali");
       }
-      assert.equal(db.prepare("SELECT COUNT(*) AS count FROM Advertisement WHERE campaignId = ?").get(id).count, 2);
+      assert.equal((await queries.get("SELECT COUNT(*) AS count FROM Advertisement WHERE campaignId = ?", id)).count, 2);
       await business.page("/business/advertising", "Ko‘rish:");
       await business.page("/business/analytics", "Hamkor analitikasi");
       await admin.page("/admin/settings", "Tariflar va komissiyalar");
@@ -279,7 +306,7 @@ if (process.argv.includes("--write")) {
       await business.submit("/business/services", "Rasm qo‘shish", { photo, alt: "Smoke venue photo" });
       await business.submit("/business/services", "Paketni saqlash", { name: "Smoke paket", description: "Smoke tavsif", priceUzs: 100_000 });
       await guest.page(listing, "Smoke paket");
-      const serviceImage = db.prepare("SELECT assetId FROM ServiceImage WHERE alt = 'Smoke venue photo' ORDER BY rowid DESC LIMIT 1").get();
+      const serviceImage = (await queries.get("SELECT assetId FROM ServiceImage WHERE alt = 'Smoke venue photo' ORDER BY id DESC LIMIT 1"));
       const media = await guest.request("/api/media/" + serviceImage.assetId);
       assert.equal(media.status, 200);
       assert.equal(media.headers.get("content-type"), "image/webp");
@@ -291,11 +318,11 @@ if (process.argv.includes("--write")) {
         title: "Smoke cover", hosts: "Demo mezbonlar", address: "Buxoro", message: "Taklif matni", template: "FLORAL",
         accent: "#803952", startsAt, cover: photo,
       });
-      const draft = db.prepare("SELECT token, coverId FROM DigitalInvitation WHERE eventId = ?").get(eventId);
+      const draft = (await queries.get("SELECT token, coverId FROM DigitalInvitation WHERE eventId = ?", eventId));
       assert.equal((await guest.request("/invitation/" + draft.token)).status, 404);
       assert.equal((await guest.request("/api/media/" + draft.coverId)).status, 404);
 
-      const menu = db.prepare("SELECT id FROM CateringMenu WHERE name = 'Oila taomnomasi'").get();
+      const menu = (await queries.get("SELECT id FROM CateringMenu WHERE name = 'Oila taomnomasi'"));
       await guest.page("/table-builder?menu=" + menu.id, "3 034 500 so‘m");
       await customer.page("/ai-planner/compare", "AI rejalarni taqqoslash");
       await customer.page("/table-builder/compare", "Dasturxonlarni taqqoslash");
@@ -318,6 +345,6 @@ if (process.argv.includes("--write")) {
     }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {
-    db.close();
+    await queries.close();
   }
 }

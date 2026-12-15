@@ -9,6 +9,7 @@ import { slotUnavailable } from "../lib/bookings";
 import { requireRole } from "../lib/current-user";
 import { checkoutTotal, tariffDefaults } from "../lib/commerce";
 import { db } from "../lib/db";
+import { financialTransaction } from "../lib/db-transaction";
 import { tashkentDate } from "../lib/event-budget";
 import { eventScope } from "../lib/events";
 
@@ -29,7 +30,7 @@ export async function requestBooking(slug: string, form: FormData) {
   if (!startsAt || !endsAt || startsAt <= new Date() || endsAt <= startsAt) redirect(`/services/${slug}?error=dates`);
 
   try {
-    await db.$transaction(async (tx) => {
+    await financialTransaction(async (tx) => {
       const [event, resource] = await Promise.all([
         tx.event.findFirst({ where: { id: eventId, ...eventScope(user.id, true) } }),
         tx.bookableResource.findFirst({
@@ -58,7 +59,7 @@ export async function reviewBooking(bookingId: string, decision: "CONFIRMED" | "
   const user = await requireRole("BUSINESS");
   if (decision !== "CONFIRMED" && decision !== "REJECTED") notFound();
   try {
-    await db.$transaction(async (tx) => {
+    await financialTransaction(async (tx) => {
       const booking = await tx.booking.findFirst({
         where: { id: bookingId, status: "PENDING", resource: { service: { business: { ownerId: user.id, status: "APPROVED" } } } },
         include: { event: { select: { ownerId: true } }, resource: { include: { service: true } } },
@@ -104,7 +105,7 @@ export async function reviewBooking(bookingId: string, decision: "CONFIRMED" | "
 
 export async function cancelBooking(bookingId: string) {
   const user = await requireRole("CUSTOMER");
-  await db.$transaction(async (tx) => {
+  await financialTransaction(async (tx) => {
     const booking = await tx.booking.findFirst({
       where: { id: bookingId, status: { in: ["PENDING", "CONFIRMED"] }, event: eventScope(user.id, true) },
       include: { order: true },
@@ -129,7 +130,7 @@ export async function simulatePayment(orderId: string, form: FormData) {
   }).safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect("/dashboard/bookings?error=payment");
   const { method, result } = parsed.data;
-  const payment = await db.$transaction(async (tx) => {
+  const payment = await financialTransaction(async (tx) => {
     const order = await tx.order.findFirst({
       where: { id: orderId, status: "UNPAID", booking: { status: "CONFIRMED", event: eventScope(user.id, true) } },
     });

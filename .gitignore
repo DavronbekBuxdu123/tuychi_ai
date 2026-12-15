@@ -30,3 +30,6 @@ npm-debug.log*
 
 generated/
 next-env.d.ts
+
+.vercel/
+.deploy-local/

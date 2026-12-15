@@ -14,5 +14,6 @@
 | P2 | 7. Marketplace expansion | Core verified | Product carts and orders, advertising and moderation, subscriptions and commissions, advanced analytics, and localization expansion. |
 | Release | 8. Demo readiness | Release suite passed | Verify the full Bukhara wedding scenario, responsive layout, permissions, data preservation, test suite and production build. Record demo steps and limitations. |
 | Release | 9. Premium UI | Desktop, mobile, and production verified | Apply the brand across the marketplace, authentication, role dashboards and catering. Verify local demo gating, browser routes and responsive screenshots. |
+| Release | 10. Neon and Vercel | In progress | Preserve the SQLite checkpoint. Verify PostgreSQL integrity and demo roles, prepare GitHub import, then verify the public Vercel deployment. |
 
 Demonstrate with a fictional future Bukhara wedding for 200 guests and a 200,000,000 UZS budget. The core flow connects plan, booking, payment, budget, and catering through persistent records. See the brief for exact seed targets and the full demonstration flow.

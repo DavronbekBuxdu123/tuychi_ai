@@ -1,0 +1,16 @@
+.env
+.env.*
+.git
+.vercel
+.deploy-local
+.next
+.next-browser-smoke
+node_modules
+generated
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.pem
+**/*.key
+docs/screenshots
+prisma/migrations

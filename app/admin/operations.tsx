@@ -1,3 +1,4 @@
+import { containsText } from "../../lib/database-url";
 import Link from "next/link";
 import { bookingStatuses, paymentMethods } from "../../lib/booking-core";
 import { requireRole } from "../../lib/current-user";
@@ -18,7 +19,7 @@ const paymentLabels = {
 async function getRows(area: Area, q: string, page: number) {
   const pagination = { take: 26, skip: (page - 1) * 25, orderBy: [{ createdAt: "desc" }, { id: "desc" }] } as const;
   const booking = {
-    OR: [{ event: { name: { contains: q } } }, { resource: { service: { name: { contains: q } } } }],
+    OR: [{ event: { name: containsText(q) } }, { resource: { service: { name: containsText(q) } } }],
   };
   if (area === "bookings") {
     const records = await db.booking.findMany({
@@ -42,7 +43,7 @@ async function getRows(area: Area, q: string, page: number) {
   }
   const records = await db.payment.findMany({
     ...pagination, orderBy: [...pagination.orderBy],
-    where: q ? { OR: [{ reference: { contains: q } }, { order: { booking } }] } : undefined,
+    where: q ? { OR: [{ reference: containsText(q) }, { order: { booking } }] } : undefined,
   });
   return records.map((item) => ({
     id: item.id, title: item.reference, detail: paymentMethods[item.method],
