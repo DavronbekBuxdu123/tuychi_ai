@@ -1,0 +1,22 @@
+# Tuychi AI agent instructions
+
+Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), [PROGRESS.md](PROGRESS.md), and the relevant parts of [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md). The product brief and [promotional image](tuychi.jpg) describe the target product and visual direction. Check the current task and Git history before beginning.
+
+## Work and commit by phase
+
+1. Run `git status --short --branch` and `git log -5 --oneline`. Inspect current source, migrations, and relevant user changes.
+2. Work on the highest priority authorized task. Preserve working behavior and user changes.
+3. Verify the phase through its normal entry points. Run the applicable checks from HANDOVER.md and record actual outcomes, including any checks blocked by dependencies or credentials.
+4. Before committing each major task, update AGENTS.md (including the current repository stage), IMPLEMENTATION_PLAN.md, PROGRESS.md, and HANDOVER.md. Keep command, route, and schema information aligned with the code in that commit.
+5. Review staged paths and content with `git diff --cached --name-status` and `git diff --cached`. Commit the completed phase with a descriptive message.
+
+## Data and secrets
+
+- Preserve existing records. Use forward migrations, back up persistent data before risky migrations, and verify migration behavior with a disposable copy.
+- Keep seed operations repeatable. Use stable demo IDs and create missing seed records without overwriting user data. Run destructive commands only against explicitly disposable databases.
+- Keep API keys, passwords, signing secrets, private keys, environment files, and database snapshots out of Git. Commit only placeholders in `.env.example`. Demo identities may be documented; supply demo passwords through local environment variables.
+- Enforce role permissions and record ownership on the server. Keep public invitation data separate from private event data.
+
+## Current repository stage
+
+Phase 0 establishes local Git, product references, and continuity documents. Phase 1 starts the application scaffold.
