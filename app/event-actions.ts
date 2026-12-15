@@ -70,3 +70,19 @@ export async function deleteExpense(eventId: string, expenseId: string) {
   if (!result.count) notFound();
   revalidatePath(`/dashboard/events/${eventId}`);
 }
+
+export async function updateExpense(eventId: string, expenseId: string, form: FormData) {
+  const user = await requireRole("CUSTOMER");
+  const parsed = expenseFields.safeParse(Object.fromEntries(form));
+  if (!parsed.success) redirect(`/dashboard/events/${eventId}?error=expense`);
+  await db.$transaction(async (tx) => {
+    const event = await tx.event.findFirst({ where: { id: eventId, ...eventScope(user.id, true) } });
+    if (!event) notFound();
+    const changed = await tx.expense.updateMany({
+      where: { id: expenseId, eventId, source: "MANUAL" },
+      data: { ...parsed.data, side: event.type === "WEDDING" ? parsed.data.side : "SHARED" },
+    });
+    if (!changed.count) notFound();
+  });
+  revalidatePath(`/dashboard/events/${eventId}`);
+}

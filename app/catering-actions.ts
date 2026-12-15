@@ -49,9 +49,10 @@ export async function saveTable(form: FormData) {
     const data = { ...input.design, name, guests: input.guests, budgetUzs: input.budget, totalUzs: totals.total, eventId: event?.id ?? null };
     const existing = configurationId ? await tx.tableConfiguration.findFirst({
       where: { id: configurationId, userId: user.id },
-      include: { expense: { select: { id: true, eventId: true } } },
+      include: { expense: { select: { id: true, eventId: true } }, requests: { select: { status: true } } },
     }) : null;
     if (configurationId && !existing) notFound();
+    if (existing?.requests.some((request) => request.status !== "DECLINED")) redirect(`/table-builder?id=${existing.id}&error=locked`);
     if (existing?.expense && existing.expense.eventId !== event?.id) redirect("/table-builder?error=event");
     const saved = existing
       ? await tx.tableConfiguration.update({ where: { id: existing.id }, data })

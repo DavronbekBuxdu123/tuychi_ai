@@ -22,8 +22,7 @@ const result = spawnSync(process.execPath, [cli, "migrate", command, ...argument
     ...process.env,
     DATABASE_URL: databaseUrl(),
     // Prisma issue #29355: enable schema engine diagnostics before spawning the CLI.
-    RUST_LOG: process.env.RUST_LOG || "schema_engine=info",
-    DEBUG: process.env.DEBUG || "prisma:schemaEngine:stderr",
+    RUST_LOG: "info",
   },
   stdio: "inherit",
 });

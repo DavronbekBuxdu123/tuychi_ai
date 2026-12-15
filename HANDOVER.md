@@ -6,12 +6,14 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 ## Completed features and verification
 
-- Local Git, dependency lockfile, environment template, catalog seed, and six forward migrations.
-- The local seed has 14 regions, 13 Bukhara city/district entries, 12 categories, 23 fictional businesses, 40 services and resources, 25 catering items, three role accounts, and a 200 guest demo event. Two successive seed runs succeeded.
+- Local Git, dependency lockfile, environment template, catalog seed, and seven forward migrations.
+- The local seed has 14 regions, 13 Bukhara city/district entries, 12 categories, 23 fictional businesses, 41 services and resources, 25 catering items, three role accounts, and a 200 guest demo event. Two successive seed runs succeeded.
 - Public HTTP smoke passed for home, service search, service details, planner, table builder, partner page, login, and registration routes. All three seeded roles signed in. Anonymous and customer access to the administrator dashboard was correctly redirected.
-- Fifteen automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
+- Sixteen automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
 
 - Production build and startup passed. The isolated write suite passed registration, event creation, AI plan application, booking, confirmation, demo payment, and catering persistence.
+
+- Catering requests, vendor quotes, accepted orders, and synchronized budget commitments passed the isolated write test. The builder includes deterministic portion recommendations and manual expenses can be edited.
 
 ## Partially implemented features
 
@@ -23,8 +25,8 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 ## Remaining tasks in priority order
 
 1. Maintain the verified P0 demo flow while completing the remaining P0 feature details.
-2. Complete P0 polish: manual expense edits, planner tasks and comparison, qualifying marketplace filters and media, and the 200 guest demo walkthrough.
-3. P1: quotations, food waste optimizer, invitation and guest workflows, QR/RSVP, timeline, customs and Sarpo, favorites, comparison, and notifications.
+2. Complete P0 polish: planner tasks and comparison, qualifying marketplace filters and media, and the 200 guest demo walkthrough.
+3. P1: invitation and guest workflows, QR/RSVP, timeline, customs and Sarpo, favorites, comparison, and notifications.
 4. P2: products and cart, advertising, monetization, advanced analytics, and localization expansion.
 
 ## Known bugs and technical limitations
@@ -44,7 +46,7 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 ## Database and API structure
 
-- Migrations `20261215000100`–`20261215000600` cover catalog, accounts and auth limits, events/members/expenses, AI plans, availability/bookings/orders/payments, and catering products/configurations.
+- Migrations `20261215000100`–`20261215000700` cover catalog, accounts and auth limits, events/members/expenses, AI plans, availability/bookings/orders/payments, and catering products/configurations.
 - Events connect to budgets, bookings, plans, and table configurations. Confirmed booking writes the order and commitment together. A successful simulated payment updates the order and expense in the same transaction.
 - Auth HTTP handlers live at `/api/auth/[...nextauth]`. Other mutations use App Router Server Actions. Public pages include `/`, `/services`, service detail, `/ai-planner`, `/table-builder`, `/partners`, `/register`, and `/login`. Role entry points are `/dashboard`, `/business`, and `/admin`.
 
@@ -89,9 +91,9 @@ In a second shell:
 ~~~powershell
 $env:SMOKE_URL = 'http://localhost:3001'
 $env:SMOKE_DATABASE_FILE = 'prisma/smoke-p0.db'
-node scripts/smoke.mjs --write
+node scripts/smoke.mjs --write --quote
 ~~~
 
 ## Next implementation step
 
-Complete manual expense editing and expand the catering flow to support vendor quotations and portion optimization. Refresh the demo write checks alongside each change.
+Implement digital invitations with QR and RSVP, then connect guest seating, event tasks, and timeline. Refresh the demo write checks alongside each change.

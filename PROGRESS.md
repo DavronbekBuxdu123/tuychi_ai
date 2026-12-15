@@ -35,3 +35,10 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - Browser testing found and fixed a locale-dependent currency hydration mismatch. Verified a WebGL canvas at 789 × 592 and a live calculation of 1,848,000 UZS when adding one 88,000 UZS rice dish to each of 20 tables with a 5% service fee.
 - Checked the home page and table builder at a 390 px viewport. The home hero image loaded. The local development app remains available at http://localhost:3000.
 - Rebuilt successfully after the browser fixes. Live Groq was not tested because the local demo uses the deterministic fallback.
+
+## Catering quotations and P0 budget refinement
+
+- Added manual expense editing. Added a portion estimator that considers group size, seating, serving size, and event duration and applies recommendations only when selected.
+- A customer can send a saved table snapshot to a catering vendor. The vendor can quote and the customer can accept. Acceptance creates a catering order and replaces the configuration estimate with one committed expense.
+- Applied the seventh forward migration to the local database and seeded one additional catering listing for the demo vendor (41 service listings and resources).
+- ESLint, TypeScript, production build, and all 16 automated tests passed. An isolated production write test passed the full P0 flow and the catering quote flow. Verified the exact `db:init` wrapper against empty SQLite files. It sets `RUST_LOG=info` for [Prisma issue 29355](https://github.com/prisma/orm/issues/29355).

@@ -32,7 +32,7 @@ npm.cmd run dev
 | Hamkor | hamkor@demo.tuychi-ai.uz |
 | Administrator | admin@demo.tuychi-ai.uz |
 
-Mahalliy `DEMO_PASSWORD` qiymatidan foydalaning. Seed 200 mehmon va 200 000 000 so‘m byudjetli Buxoro to‘yini, 40 ta demo xizmatni va 25 ta katering mahsulotini qo‘shadi. Demo hamkor Zarafshon zali bronlarini tasdiqlaydi.
+Mahalliy `DEMO_PASSWORD` qiymatidan foydalaning. Seed 200 mehmon va 200 000 000 so‘m byudjetli Buxoro to‘yini, 41 ta demo xizmatni va 25 ta katering mahsulotini qo‘shadi. Demo hamkor Zarafshon zali bronlarini tasdiqlaydi.
 
 Jonli AI tavsiyalari uchun `.env`da `GROQ_API_KEY`ni, kerak bo‘lsa `AI_MODEL` va `AI_BASE_URL`ni belgilang. Kalit bo‘lmasa, AI rejalashtiruvchi mahalliy demo rejimidan foydalanadi.
 

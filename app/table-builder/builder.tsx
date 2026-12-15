@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { formatUzs } from "../../lib/currency";
 import { cateringTotals, cloths, tablePoint, type Cloth, type Design, type Food, type Portion, type Shape } from "../../lib/catering-core";
+import { recommendPortions } from "../../lib/food-optimizer";
 import { saveTable } from "../catering-actions";
 
 const Scene = dynamic(() => import("./scene").then((module) => module.TableScene), {
@@ -15,9 +16,9 @@ export type Saved = {
   id: string; name: string; eventId: string | null; design: Design;
   guests: number; budget: number; selection: Portion[];
 };
-type Props = { catalog: Food[]; events: { id: string; name: string; guests: number }[]; editable: boolean; saved?: Saved };
+type Props = { catalog: Food[]; events: { id: string; name: string; guests: number }[]; editable: boolean; saved?: Saved; locked?: boolean };
 
-export function Builder({ catalog, events, editable, saved }: Props) {
+export function Builder({ catalog, events, editable, saved, locked }: Props) {
   const [design, setDesign] = useState<Design>(saved?.design ?? { shape: "ROUND", seats: 10, cloth: "IVORY", centerpiece: true, rotation: 0 });
   const [guests, setGuests] = useState(saved?.guests ?? 200);
   const [budget, setBudget] = useState(saved?.budget ?? 45_000_000);
@@ -26,6 +27,7 @@ export function Builder({ catalog, events, editable, saved }: Props) {
   const [top, setTop] = useState(false);
   const [reset, setReset] = useState(0);
   const [notice, setNotice] = useState("");
+  const [hours, setHours] = useState(4);
   const items = selection.flatMap(({ itemId, quantity }) => {
     const item = catalog.find((product) => product.id === itemId);
     return item ? [{ ...item, quantity }] : [];
@@ -54,6 +56,7 @@ export function Builder({ catalog, events, editable, saved }: Props) {
     }
   }
 
+  const suggestions = recommendPortions(items, guests, totals.tables, hours);
   const figures = [
     ["Stollar soni", String(totals.tables)], ["Bir stol", formatUzs(totals.pricePerTable)],
     ["Xizmat haqi (5%)", formatUzs(totals.fee)], ["Jami", formatUzs(totals.total)],
@@ -101,12 +104,21 @@ export function Builder({ catalog, events, editable, saved }: Props) {
         <h2 className="font-serif text-2xl">Hisob</h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{figures.map(([label, value]) => <div key={label}><dt className="text-stone-700">{label}</dt><dd className="font-bold">{value}</dd></div>)}</dl>
         <p className="mt-3 text-sm text-stone-700">Oxirgi stolda {totals.seatsOnLastTable} mehmon bo‘ladi. Taomnoma u stolga ham to‘liq hisoblanadi.</p>
+        {items.length > 0 && <details className="mt-5 rounded-2xl border border-bronze/15 p-4">
+          <summary className="cursor-pointer font-bold">Isrofni kamaytirish · taxminiy tavsiyalar</summary>
+          <label className="field mt-3">Tadbir davomiyligi (soat)<input type="number" min={1} max={24} value={hours} onChange={(event) => setHours(Math.max(1, Math.min(24, Number(event.target.value))))} /></label>
+          {suggestions.length ? <ul className="mt-3 space-y-2">{suggestions.map((tip) => <li key={tip.itemId} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div>{tip.name}: {tip.current} → {tip.target} dona/stol. {tip.savings > 0 ? `${formatUzs(tip.savings)} taxminiy tejash` : "Porsiya yetishmasligi mumkin."}</div>
+            <button type="button" className="view-button" onClick={() => adjust(tip.itemId, tip.target - tip.current)}>Qo‘llash</button>
+          </li>)}</ul> : <p className="mt-3 text-sm">Tanlangan miqdorlar hisobga mos.</p>}
+        </details>}
+        {locked && <p className="mt-3 text-sm">Dasturxon hamkorga yuborilgan. Yangi tarkibni nusxa sifatida saqlang.</p>}
         {editable && <form action={saveTable} className="mt-5 grid gap-3">
           <input type="hidden" name="payload" value={JSON.stringify({ design, guests, budget, selection })} />
           <label className="field">Dasturxon nomi<input name="name" defaultValue={saved?.name} minLength={2} maxLength={120} required /></label>
           <label className="field">Tadbir<select name="eventId" defaultValue={saved?.eventId ?? ""}><option value="">Tadbirsiz saqlash</option>{events.filter((event) => event.guests === guests).map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" value="yes" name="addToBudget" /> Tadbir byudjetiga taxminiy xarajat qo‘shish</label>
-          <div className="flex flex-wrap gap-2">{saved && <button className="primary-button" type="submit" name="configurationId" value={saved.id}>Yangilash</button>}<button className="primary-button" type="submit">{saved ? "Nusxa saqlash" : "Saqlash"}</button></div>
+          <div className="flex flex-wrap gap-2">{saved && !locked && <button className="primary-button" type="submit" name="configurationId" value={saved.id}>Yangilash</button>}<button className="primary-button" type="submit">{saved ? "Nusxa saqlash" : "Saqlash"}</button></div>
         </form>}
       </section>
     </div>

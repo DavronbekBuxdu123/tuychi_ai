@@ -159,6 +159,21 @@ if (process.argv.includes("--write")) {
     await customer.page(table.pathname + table.search, "Smoke dasturxon");
     assert.equal(db.prepare("SELECT totalUzs FROM TableConfiguration WHERE id = ?").get(table.searchParams.get("id")).totalUzs, 3_696_000);
     assert.equal(db.prepare("SELECT COUNT(*) AS count FROM Payment WHERE status = 'SIMULATED_SUCCESS' AND id = ?").get(paid.searchParams.get("receipt")).count, 1);
+    if (process.argv.includes("--quote")) {
+      const tablePath = table.pathname + table.search;
+      const businessId = db.prepare("SELECT id FROM BusinessProfile WHERE slug = 'demo-zarafshon-zali'").get().id;
+      const requested = await customer.submit(tablePath, "Dasturxonni hamkorga yuborish", { businessId });
+      assert.equal(requested?.pathname, "/table-builder");
+      await business.submit("/business/catering", "Narx taklifini yuborish", { totalUzs: 4_100_000, note: "Smoke quote" });
+      await customer.page(tablePath, "4 100 000 so‘m");
+      const accepted = await customer.submit(tablePath, "Taklifni tasdiqlayman", { confirm: "yes" });
+      assert.equal(accepted?.pathname, "/table-builder");
+      await customer.page(tablePath, "Buyurtma tasdiqlandi");
+      const expense = db.prepare("SELECT amountUzs, status FROM Expense WHERE tableConfigurationId = ?").get(table.searchParams.get("id"));
+      assert.equal(expense.amountUzs, 4_100_000);
+      assert.equal(expense.status, "COMMITTED");
+      console.info("Catering request, quote, acceptance, and committed budget update passed.");
+    }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {
     db.close();

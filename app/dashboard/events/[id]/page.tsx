@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addExpense, deleteExpense } from "../../../event-actions";
+import { ExpenseEditor } from "../../../expense-editor";
 import { AccountShell } from "../../../account-shell";
 import { requireRole } from "../../../../lib/current-user";
 import { formatUzs } from "../../../../lib/currency";
@@ -32,7 +33,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       <section className="mt-8 rounded-3xl border border-bronze/15 bg-white p-6">
         <h2 className="font-serif text-3xl">Xarajatlar</h2>
         {event.expenses.length === 0 && <p className="mt-4 text-stone-700">Xarajatlar hali qo‘shilmagan.</p>}
-        <ul className="divide-y divide-stone-200">{event.expenses.map((expense) => <li key={expense.id} className="flex flex-wrap justify-between gap-4 py-4"><div><p className="font-semibold">{expense.label} · {formatUzs(expense.amountUzs)}</p><p className="text-sm text-stone-700">{expense.category} · {expenseStatuses[expense.status]} · {expenseSides[expense.side]}</p></div>{canEdit && expense.source === "MANUAL" && <form action={deleteExpense.bind(null, event.id, expense.id)}><button type="submit" className="text-sm font-semibold text-red-800 underline">O‘chirish</button></form>}</li>)}</ul>
+        <ul className="divide-y divide-stone-200">{event.expenses.map((expense) => <li key={expense.id} className="flex flex-wrap justify-between gap-4 py-4"><div><p className="font-semibold">{expense.label} · {formatUzs(expense.amountUzs)}</p><p className="text-sm text-stone-700">{expense.category} · {expenseStatuses[expense.status]} · {expenseSides[expense.side]}</p>{canEdit && expense.source === "MANUAL" && <ExpenseEditor eventId={event.id} expense={expense} wedding={event.type === "WEDDING"} />}</div>{canEdit && expense.source === "MANUAL" && <form action={deleteExpense.bind(null, event.id, expense.id)}><button type="submit" className="text-sm font-semibold text-red-800 underline">O‘chirish</button></form>}</li>)}</ul>
         {canEdit && <form action={addExpense.bind(null, event.id)} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="field">Xarajat nomi <input name="label" minLength={2} maxLength={120} required /></label>
           <label className="field">Toifa <input name="category" minLength={2} maxLength={80} required /></label>

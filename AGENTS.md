@@ -19,7 +19,7 @@ Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEM
 
 ## Current repository stage
 
-The P0 demonstration flow passes production, browser, and data checks. Use HANDOVER.md for remaining P0 polish and the prioritized P1 and P2 work.
+The P0 demo and extended catering quote flow pass production checks. Follow HANDOVER.md for remaining prioritized P1 and P2 work.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

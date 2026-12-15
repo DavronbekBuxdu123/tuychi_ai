@@ -41,6 +41,7 @@ model Category {
 }
 
 model BusinessProfile {
+  cateringRequests CateringRequest[]
   id        String    @id @default(cuid())
   slug      String    @unique
   name      String
@@ -358,6 +359,7 @@ model CateringItem {
 }
 
 model TableConfiguration {
+  requests CateringRequest[]
   id           String @id @default(cuid())
   name         String
   userId       String
@@ -388,4 +390,36 @@ model TableConfigurationItem {
   configuration   TableConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
   item            CateringItem @relation(fields: [itemId], references: [id])
   @@id([configurationId, itemId])
+}
+
+enum CateringRequestStatus {
+  REQUESTED
+  QUOTED
+  ACCEPTED
+  DECLINED
+}
+
+model CateringRequest {
+  id              String @id @default(cuid())
+  configurationId String
+  businessId      String
+  snapshot        String
+  status          CateringRequestStatus @default(REQUESTED)
+  quoteUzs        Int?
+  quoteNote       String?
+  configuration   TableConfiguration @relation(fields: [configurationId], references: [id])
+  business        BusinessProfile @relation(fields: [businessId], references: [id])
+  order           CateringOrder?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@unique([configurationId, businessId])
+  @@index([businessId, status])
+}
+
+model CateringOrder {
+  id        String @id @default(cuid())
+  requestId String @unique
+  totalUzs  Int
+  request   CateringRequest @relation(fields: [requestId], references: [id])
+  createdAt DateTime @default(now())
 }

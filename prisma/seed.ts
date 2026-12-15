@@ -112,6 +112,17 @@ async function seed() {
         update: {},
       });
     }
+    const provider = await tx.businessProfile.findUniqueOrThrow({ where: { slug: "demo-zarafshon-zali" } });
+    const foodCategory = await tx.category.findUniqueOrThrow({ where: { slug: "catering" } });
+    const vendorService = "demo-zarafshon-katering";
+    await tx.service.upsert({
+      where: { slug: vendorService }, update: {},
+      create: {
+        slug: vendorService, name: "Zarafshon ziyofat taomnomasi", description: "Issiq taomlar, salatlar va shirinliklar.",
+        businessId: provider.id, districtId: district.id, categoryId: foodCategory.id,
+        priceUzs: 185_000, pricingUnit: "PERSON", isPublished: true,
+      },
+    });
     const demoServices = await tx.service.findMany({ where: { slug: { startsWith: "demo-" }, business: { isDemo: true } }, select: { id: true } });
     for (const service of demoServices) {
       const name = "Asosiy xizmat";
