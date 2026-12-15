@@ -68,3 +68,11 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - The previous session stopped after the release smoke test passed on port 3006. Migration 011 and release source were present locally, while Git HEAD remained at 3cc58fe.
 - Preserved the recovered functionality: validated media uploads and private invitation covers, service packages, catering presets, business profiles, catalog moderation, AI plan and table comparisons, and the demo walkthrough.
 - Re-ran ESLint, TypeScript, all 20 automated tests, and the production build. Applied all 11 migrations and ran the seed twice against a fresh isolated SQLite file. The complete release smoke suite passed on port 3011.
+
+## Final demo verification and administrator monitoring
+
+- Added search and pagination for administrator views of bookings, service orders and simulated payments. Verified the views with write-generated records and checked that customer and business roles are redirected.
+- Added transaction-backed catering quote notifications. An identical resubmission leaves a single notification.
+- ESLint, TypeScript, 20 automated tests, production build and the full release smoke suite including the operations checks passed. All writes ran against isolated SQLite files.
+- Read-only checks on the existing local database reported `integrity_check=ok` and zero foreign key errors. Restarted the old development process that held a stale Prisma client. The homepage, 3D builder, products and service detail returned HTTP 200 on port 3000.
+- Browser tooling was unavailable in the resumed session. The earlier browser verification of WebGL and the 390 px layout remains recorded above. The final release was verified over HTTP in deterministic AI mode.

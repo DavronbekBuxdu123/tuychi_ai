@@ -12,6 +12,6 @@
 | P0 | 5. Interactive catering | Core verified | Lazy loaded 3D table builder, 2D fallback, real time cost calculations, persistent configurations, and business catering request and quotation flow. Stabilize the connected P0 demo. |
 | P1 | 6. Event coordination | Core verified | Food waste optimization, digital invitations and QR/RSVP, guest seating, checklist and timeline, customs and Sarpo, comparison, favorites, and persistent notifications. |
 | P2 | 7. Marketplace expansion | Core verified | Product carts and orders, advertising and moderation, subscriptions and commissions, advanced analytics, and localization expansion. |
-| Release | 8. Demo readiness | Full demo verified | Verify the full Bukhara wedding scenario, responsive layout, permissions, data preservation, test suite and production build. Record demo steps and limitations. |
+| Release | 8. Demo readiness | Release suite passed | Verify the full Bukhara wedding scenario, responsive layout, permissions, data preservation, test suite and production build. Record demo steps and limitations. |
 
 Demonstrate with a fictional future Bukhara wedding for 200 guests and a 200,000,000 UZS budget. The core flow connects plan, booking, payment, budget, and catering through persistent records. See the brief for exact seed targets and the full demonstration flow.

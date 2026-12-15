@@ -19,7 +19,7 @@ Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEM
 
 ## Current repository stage
 
-The recovered release passes the full demo suite. Continue administrator monitoring and remaining notification work from HANDOVER.md.
+The local demo passes the full release suite, including administrator monitoring and quote notifications. See HANDOVER.md for the verified commands and remaining product scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

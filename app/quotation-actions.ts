@@ -40,12 +40,31 @@ export async function sendCateringQuote(requestId: string, form: FormData) {
   const user = await requireRole("BUSINESS");
   const parsed = quote.safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect("/business/catering?error=quote");
-  const result = await db.cateringRequest.updateMany({
-    where: { id: requestId, business: { ownerId: user.id, status: "APPROVED" }, status: { in: ["REQUESTED", "QUOTED"] } },
-    data: { status: "QUOTED", quoteUzs: parsed.data.totalUzs, quoteNote: parsed.data.note },
+  await db.$transaction(async (tx) => {
+    const request = await tx.cateringRequest.findFirst({
+      where: { id: requestId, business: { ownerId: user.id, status: "APPROVED" }, status: { in: ["REQUESTED", "QUOTED"] } },
+      select: { quoteUzs: true, quoteNote: true, configuration: { select: { id: true, userId: true, name: true } } },
+    });
+    if (!request) notFound();
+    const { totalUzs, note } = parsed.data;
+    if (request.quoteUzs === totalUzs && request.quoteNote === note) return;
+
+    const result = await tx.cateringRequest.updateMany({
+      where: { id: requestId, status: { in: ["REQUESTED", "QUOTED"] } },
+      data: { status: "QUOTED", quoteUzs: totalUzs, quoteNote: note },
+    });
+    if (!result.count) notFound();
+    await tx.notification.create({
+      data: {
+        userId: request.configuration.userId,
+        title: "Katering narx taklifi",
+        body: request.configuration.name,
+        path: `/table-builder?id=${request.configuration.id}`,
+      },
+    });
   });
-  if (!result.count) notFound();
   revalidatePath("/business/catering");
+  revalidatePath("/dashboard/notifications");
 }
 
 export async function acceptCateringQuote(requestId: string, form: FormData) {

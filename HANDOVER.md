@@ -21,21 +21,20 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 - Product catalog, demo checkout and stock accounting, merchant product management, sponsored placements, campaign approval and metrics, administrator tariffs, demo subscription, and budget/business charts passed production verification.
 
-Release smoke also verified photo uploads, unpublished cover protection, service packages, menu presets, comparison routes and service moderation.
+Release smoke verified photo uploads, unpublished cover protection, service packages, menu presets, comparison routes, service moderation, protected operations search and duplicate quote notification prevention.
 
 ## Partially implemented features
 
 - Source and routes exist for customer events, manual expenses, AI planning and event assistance, booking, simulated payments, table configurations, business service and calendar management, and baseline admin moderation. The complete demo write flow passed on a disposable production database.
 - Groq integration writes validated advice around deterministic, catalog based allocations. Local fallback and pure calculations are covered. A live key and network are needed to verify the live path.
-- The table builder stores configurations and optional budget expenses. Verified real WebGL rendering, live totals, and the 390 px responsive layout in the browser.
-- Business/admin pages cover core management. Extended CRUD and analytics still need implementation.
+- The table builder stores configurations and optional budget expenses. Earlier browser testing verified WebGL rendering, live totals and the 390 px responsive layout. In the resumed session the browser tool was unavailable, and the current build passed the HTTP check and saved-configuration flow.
+- Business and administrator pages cover core management. The administrator can search bookings, service orders and simulated payments. Broader CRUD and analytics remain incomplete.
 
 ## Remaining tasks in priority order
 
-1. Maintain the verified P0 demo flow while completing the remaining P0 feature details.
-2. Complete P0 polish: planner comparison, qualifying marketplace filters and media, and the 200 guest demo walkthrough.
-3. P1: remaining notification triggers and regional content coverage.
-4. Release polish: catalog administration, service media and packages, planner input and comparison, and the demo walkthrough.
+1. Verify real Groq responses in an environment with its own API key. The local release suite runs in deterministic mode.
+2. Complete remaining brief coverage for event editing, direct service replacement or attachment in plans, and the remaining administrator reporting and CRUD screens.
+3. Expand regional seed content and advanced analytics. Extend the existing navigation dictionary to full Russian and English content when needed.
 
 ## Known bugs and technical limitations
 
@@ -87,8 +86,11 @@ npm.cmd run start
 For a full write smoke run, provision an isolated SQLite database and use an alternate port. Never point it at user records.
 
 ~~~powershell
-$env:DATABASE_URL = 'file:./prisma/smoke-p0.db'
-$env:AUTH_URL = 'http://localhost:3001'
+# Choose a new smoke*.db filename for each write run, in both shells.
+$env:DATABASE_URL = 'file:./prisma/smoke-final-ops.db'
+# Use a whitespace override to exercise local AI even if a live key is configured.
+$env:GROQ_API_KEY = ' '
+$env:AUTH_URL = 'http://localhost:3012'
 npm.cmd run db:init
 npm.cmd run db:seed
 npm.cmd run start -- --hostname localhost --port 3001
@@ -97,11 +99,11 @@ npm.cmd run start -- --hostname localhost --port 3001
 In a second shell:
 
 ~~~powershell
-$env:SMOKE_URL = 'http://localhost:3001'
-$env:SMOKE_DATABASE_FILE = 'prisma/smoke-p0.db'
-node scripts/smoke.mjs --write --quote --invite --community --commerce --release
+$env:SMOKE_URL = 'http://localhost:3012'
+$env:SMOKE_DATABASE_FILE = 'prisma/smoke-final-ops.db'
+node scripts/smoke.mjs --write --quote --invite --community --commerce --release --operations
 ~~~
 
 ## Next implementation step
 
-Add administrator monitoring for bookings, service orders and demo payments, then verify access and quote notifications on a fresh test database. See [DEMO.md](DEMO.md) for the verified demo walkthrough.
+The local hackathon demo is ready. For the next development pass, implement event editing and service attachment with existing event access checks, then extend the release suite. Follow [DEMO.md](DEMO.md) to present the verified demo.

@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
 export async function requestGroqJson<T>(system: string, context: unknown, schema: z.ZodType<T>): Promise<T | null> {
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) return null;
   try {
     const base = new URL(process.env.AI_BASE_URL || "https://api.groq.com/openai/v1");

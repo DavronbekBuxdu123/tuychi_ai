@@ -167,6 +167,12 @@ if (process.argv.includes("--write")) {
       assert.equal(requested?.pathname, "/table-builder");
       await business.submit("/business/catering", "Narx taklifini yuborish", { totalUzs: 4_100_000, note: "Smoke quote" });
       await customer.page(tablePath, "4 100 000 so‘m");
+      if (process.argv.includes("--operations")) {
+        await customer.page("/dashboard/notifications", "Katering narx taklifi");
+        await business.submit("/business/catering", "Narx taklifini yuborish", { totalUzs: 4_100_000, note: "Smoke quote" });
+        const notice = db.prepare("SELECT COUNT(*) AS count FROM Notification WHERE path = ?").get(tablePath);
+        assert.equal(notice.count, 1);
+      }
       const accepted = await customer.submit(tablePath, "Taklifni tasdiqlayman", { confirm: "yes" });
       assert.equal(accepted?.pathname, "/table-builder");
       await customer.page(tablePath, "Buyurtma tasdiqlandi");
@@ -284,6 +290,16 @@ if (process.argv.includes("--write")) {
       await admin.submit(moderation, ">Tiklash</button>", {});
       await guest.page(listing, "Zarafshon");
       console.info("Safe media upload, private covers, service packages, ready menus, comparison routes, and moderation passed.");
+    }
+    if (process.argv.includes("--operations")) {
+      for (const section of ["bookings", "orders", "payments"]) {
+        const path = "/admin/" + section + "?q=Smoke+Buxoro";
+        await admin.page(path, "38 000 000 so‘m");
+        assert.equal((await customer.request(path)).status, 307);
+        assert.equal((await business.request(path)).status, 307);
+      }
+      await admin.page("/admin/bookings?q=missing-event-name", "Mos yozuv topilmadi.");
+      console.info("Admin operations search and access boundaries, plus deduplicated quotation notifications passed.");
     }
     console.info("Registration, event creation, AI plan, budget, bookings, demo payment, and table persistence passed.");
   } finally {
