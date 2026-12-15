@@ -1,5 +1,7 @@
 "use client";
 
+import { Apple, CakeSlice, Coffee, CookingPot, Minus, Plus, RotateCcw, Utensils } from "lucide-react";
+import { SubmitButton } from "../../components/submit-button";
 import dynamic from "next/dynamic";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
@@ -8,11 +10,13 @@ import { useState } from "react";
 import { formatUzs } from "../../lib/currency";
 import { cateringTotals, cloths, tablePoint, type Cloth, type Design, type Food, type Portion, type Shape } from "../../lib/catering-core";
 import { recommendPortions } from "../../lib/food-optimizer";
+import { BuilderHelp } from "./help";
 import { saveTable } from "../catering-actions";
 
 const Scene = dynamic(() => import("./scene").then((module) => module.TableScene), {
   ssr: false, loading: () => <p className="p-5">3D sahna yuklanmoqda…</p>,
 });
+const foodIcons = { BOWL: CookingPot, PLATE: Utensils, FRUIT: Apple, DRINK: Coffee, DESSERT: CakeSlice };
 const clothLabels: Record<Cloth, string> = { IVORY: "Krem", GOLD: "Oltin", ROSE: "Pushti", SAGE: "Yashil" };
 
 export type Saved = {
@@ -38,6 +42,9 @@ export function Builder({ catalog, events, editable, saved, locked, preset }: Pr
   const [reset, setReset] = useState(0);
   const [notice, setNotice] = useState("");
   const [hours, setHours] = useState(4);
+  const [foodFilter, setFoodFilter] = useState("");
+  const categories = [...new Set(catalog.map((item) => item.category))];
+  const visibleFood = foodFilter ? catalog.filter((item) => item.category === foodFilter) : catalog;
   const items = selection.flatMap(({ itemId, quantity }) => {
     const item = catalog.find((product) => product.id === itemId);
     return item ? [{ ...item, quantity }] : [];
@@ -72,16 +79,17 @@ export function Builder({ catalog, events, editable, saved, locked, preset }: Pr
     ["Xizmat haqi (5%)", formatUzs(totals.fee)], ["Jami", formatUzs(totals.total)],
     ["Mehmonga", formatUzs(totals.costPerGuest)], ["Byudjet qoldig‘i", formatUzs(totals.remaining)],
   ] as const;
-  return <div className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+  return <div className="builder-grid">
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-3xl border border-bronze/15 bg-white">
-        <div className="flex flex-wrap gap-3 p-4 text-sm">
+      <section className="builder-stage">
+        <div className="builder-stage-toolbar"><h2><Utensils size={19} aria-hidden="true" /> Stol ko‘rinishi</h2><div className="flex flex-wrap gap-2 text-sm">
           <button type="button" className="view-button" aria-pressed={!show3D} onClick={() => setShow3D(false)}>2D</button>
           <button type="button" className="view-button" aria-pressed={show3D} onClick={enable3D}>3D</button>
-          {show3D && <><button type="button" className="view-button" onClick={() => setTop(!top)}>{top ? "Yon ko‘rinish" : "Yuqoridan"}</button><button type="button" className="view-button" onClick={() => setReset(reset + 1)}>Kamerani tiklash</button></>}
-        </div>
+          {show3D && <><button type="button" className="view-button" onClick={() => setTop(!top)}>{top ? "Yon ko‘rinish" : "Yuqoridan"}</button><button type="button" className="view-button" onClick={() => setReset(reset + 1)}><RotateCcw size={15} aria-hidden="true" /> Kamerani tiklash</button></>}
+          <BuilderHelp />
+        </div></div>
         {notice && <p role="status" className="px-4 pb-3 text-sm">{notice}</p>}
-        <div className="relative aspect-[4/3] bg-[#eee2cd]">
+        <div className="builder-canvas relative aspect-[4/3]">
           {show3D ? <Scene design={design} items={items} top={top} reset={reset} /> :
             <div aria-label="Dasturxonning yuqoridan ko‘rinishi" className="absolute inset-0">
               <div className={`absolute left-1/2 top-1/2 h-[52%] w-[64%] -translate-1/2 border-4 border-amber-800/25 shadow-lg ${design.shape === "ROUND" ? "rounded-[50%]" : "rounded-2xl"}`} style={{ backgroundColor: cloths[design.cloth] }} />
@@ -98,7 +106,7 @@ export function Builder({ catalog, events, editable, saved, locked, preset }: Pr
             </div>}
         </div>
       </section>
-      <section className="rounded-3xl border border-bronze/15 bg-white p-5">
+      <section className="panel">
         <h2 className="mb-4 font-serif text-2xl">Stol sozlamalari</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <label className="field">Stol shakli<select value={design.shape} onChange={(event) => setDesign({ ...design, shape: event.target.value as Shape })}><option value="ROUND">Dumaloq</option><option value="RECTANGLE">To‘rtburchak</option></select></label>
@@ -110,7 +118,7 @@ export function Builder({ catalog, events, editable, saved, locked, preset }: Pr
           <label className="field col-span-2">Mahsulotlar joylashuvi<input type="range" min={0} max={6.28} step={0.1} value={design.rotation} onChange={(event) => setDesign({ ...design, rotation: Number(event.target.value) })} /></label>
         </div>
       </section>
-      <section className="rounded-3xl border border-bronze/15 bg-white p-5">
+      <section className="panel">
         <h2 className="font-serif text-2xl">Hisob</h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">{figures.map(([label, value]) => <div key={label}><dt className="text-stone-700">{label}</dt><dd className="font-bold">{value}</dd></div>)}</dl>
         <p className="mt-3 text-sm text-stone-700">Oxirgi stolda {totals.seatsOnLastTable} mehmon bo‘ladi. Taomnoma u stolga ham to‘liq hisoblanadi.</p>
@@ -128,19 +136,38 @@ export function Builder({ catalog, events, editable, saved, locked, preset }: Pr
           <label className="field">Dasturxon nomi<input name="name" defaultValue={saved?.name} minLength={2} maxLength={120} required /></label>
           <label className="field">Tadbir<select name="eventId" defaultValue={saved?.eventId ?? ""}><option value="">Tadbirsiz saqlash</option>{events.filter((event) => event.guests === guests).map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}</select></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" value="yes" name="addToBudget" /> Tadbir byudjetiga taxminiy xarajat qo‘shish</label>
-          <div className="flex flex-wrap gap-2">{saved && !locked && <button className="primary-button" type="submit" name="configurationId" value={saved.id}>Yangilash</button>}<button className="primary-button" type="submit">{saved ? "Nusxa saqlash" : "Saqlash"}</button></div>
+          <div className="flex flex-wrap gap-2">{saved && !locked && <SubmitButton name="configurationId" value={saved.id}>Yangilash</SubmitButton>}<SubmitButton>{saved ? "Nusxa saqlash" : "Saqlash"}</SubmitButton></div>
         </form>}
       </section>
     </div>
-    <section className="self-start rounded-3xl border border-bronze/15 bg-white p-5">
-      <h2 className="font-serif text-3xl">Taom va ichimliklar</h2>
-      <ul className="mt-4 max-h-[50rem] divide-y divide-stone-200 overflow-auto">{catalog.map((product) => {
-        const quantity = items.find((item) => item.id === product.id)?.quantity ?? 0;
-        return <li key={product.id} className="flex justify-between gap-3 py-3">
-          <div><p className="font-semibold">{product.name}</p><p className="text-xs text-stone-700">{formatUzs(product.priceUzs)} · {product.serving} kishiga{quantity ? ` · Jami ${quantity * totals.tables} dona` : ""}</p></div>
-          <div className="flex items-center gap-2"><button className="view-button" type="button" aria-label={`${product.name} miqdorini kamaytirish`} onClick={() => adjust(product.id, -1)} disabled={!quantity}>−</button><span className="w-5 text-center text-sm">{quantity}</span><button className="view-button" type="button" aria-label={`${product.name} qo‘shish`} onClick={() => adjust(product.id, 1)} disabled={quantity === 100}>+</button></div>
-        </li>;
-      })}</ul>
-    </section>
+    <div className="space-y-4">
+      <section className="builder-summary" aria-live="polite" aria-atomic="true">
+        <p className="eyebrow">Jami dasturxon narxi</p>
+        <strong>{formatUzs(totals.total)}</strong>
+        <p className="text-sm text-white/80">{guests} mehmon · {totals.tables} ta stol · {formatUzs(totals.pricePerTable)} / stol</p>
+      </section>
+      <section className="panel">
+        <h2 className="workspace-subtitle">Taom va ichimliklar</h2>
+        <div className="food-filters" role="group" aria-label="Taom toifalari">
+          <button type="button" className="view-button" aria-pressed={!foodFilter} onClick={() => setFoodFilter("")}>Barchasi</button>
+          {categories.map((category) => <button type="button" key={category} className="view-button" aria-pressed={category === foodFilter} onClick={() => setFoodFilter(category)}>{category}</button>)}
+        </div>
+        {visibleFood.length === 0 && <p className="text-sm text-stone-700">Bu toifada taom topilmadi.</p>}
+        <ul className="food-grid">{visibleFood.map((product) => {
+          const quantity = items.find((item) => item.id === product.id)?.quantity ?? 0;
+          const Icon = foodIcons[product.visual as keyof typeof foodIcons] ?? Utensils;
+          return <li key={product.id} className="food-card" data-selected={quantity > 0}>
+            <span className="food-icon"><Icon size={18} aria-hidden="true" /></span>
+            <h3>{product.name}</h3><p><strong>{formatUzs(product.priceUzs)}</strong> · {product.serving} kishiga</p>
+            {quantity > 0 && <p>Jami {quantity * totals.tables} dona</p>}
+            <div className="food-controls">
+              <button type="button" className="view-button" aria-label={`${product.name} miqdorini kamaytirish`} onClick={() => adjust(product.id, -1)} disabled={!quantity}><Minus size={16} aria-hidden="true" /></button>
+              <output aria-label={`${product.name} miqdori`}>{quantity}</output>
+              <button type="button" className="view-button" aria-label={`${product.name} qo‘shish`} onClick={() => adjust(product.id, 1)} disabled={quantity === 100}><Plus size={16} aria-hidden="true" /></button>
+            </div>
+          </li>;
+        })}</ul>
+      </section>
+    </div>
   </div>;
 }

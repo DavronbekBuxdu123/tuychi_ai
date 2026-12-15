@@ -9,7 +9,7 @@ import { eventScope } from "../../lib/events";
 import { readPlan } from "../../lib/planner";
 import { strategyLabels } from "../../lib/planner-core";
 
-type Query = { plan?: string; error?: string };
+type Query = { group?: string; plan?: string; error?: string };
 const messages: Record<string, string> = {
   invalid: "Reja ma’lumotlarini tekshiring.", guests: "Tadbirga nechta mehmon keladi?",
   budget: "Tadbir uchun qancha byudjet ajratdingiz?", region: "Tadbir hududini tanlang.",
@@ -33,13 +33,13 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="page-width py-12 sm:py-16">
-      <h1 className="font-serif text-5xl">AI tadbir rejalashtiruvchi</h1>
-      <p className="mt-4 max-w-2xl text-stone-700">Tadbirni tasvirlang. Reja katalogdagi mos xizmatlar, taxminiy taqsimot va tayyorgarlik vazifalarini beradi.</p>
+      <header className="catalog-heading"><p className="eyebrow">Tadbirni rejalash</p><h1>AI tadbir rejalashtiruvchi</h1>
+      <p className="mt-4 max-w-2xl text-stone-700">Tadbirni tasvirlang. Reja katalogdagi mos xizmatlar, taxminiy taqsimot va tayyorgarlik vazifalarini beradi.</p></header>
       {!user ? <Link href="/login" className="primary-button mt-6">Reja yaratish uchun kirish</Link> : user.role !== "CUSTOMER" ? <p className="mt-6">Rejalashtiruvchi mijoz hisobidan foydalaniladi.</p> : (
         <form action={createPlan} className="mt-6 grid gap-4 rounded-3xl border border-bronze/15 bg-white p-6 sm:grid-cols-2 lg:grid-cols-3">
           <label className="field sm:col-span-2 lg:col-span-3">Tadbir haqida <textarea name="prompt" maxLength={1500} rows={3} placeholder="Buxoroda 200 kishilik to‘y qilmoqchiman. Byudjetim 200 million so‘m." /></label>
           <label className="field">Hudud <select name="regionId"><option value="">Matndan aniqlash</option>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}</select></label>
-          <label className="field">Tadbir turi <select name="group"><option value="">Matndan aniqlash</option>{Object.values(eventTypes).map((name) => <option key={name}>{name}</option>)}</select></label>
+          <label className="field">Tadbir turi <select name="group" defaultValue={Object.values(eventTypes).find((label) => label === query.group) ?? ""}><option value="">Matndan aniqlash</option>{Object.values(eventTypes).map((name) => <option key={name}>{name}</option>)}</select></label>
           <label className="field">Strategiya <select name="strategy" defaultValue="BALANCED">{Object.entries(strategyLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
           <label className="field">Mehmonlar soni <input name="guests" type="number" min={1} max={100000} placeholder="Matndan aniqlash" /></label>
           <label className="field">Byudjet (so‘m) <input name="budget" type="number" min={1} max={2147483647} placeholder="Matndan aniqlash" /></label>

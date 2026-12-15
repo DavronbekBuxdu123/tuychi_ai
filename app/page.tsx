@@ -1,64 +1,99 @@
-import { ReadyMenus } from "./ready-menus";
-import { HomeCalculator } from "./home-calculator";
-import { CalendarDays, Handshake, Utensils } from "lucide-react";
-import { SponsoredResults } from "./sponsored-results";
+import { Suspense } from "react";
+import { SectionSkeleton } from "../components/section-skeleton";
+import { ArrowRight, ArrowUpRight, CalendarCheck, Camera, Heart, MapPin, Mic2, Search, Sparkles, Utensils, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import hero from "../public/images/buxoro-venue.png";
+import { categoryPhoto, heroPhoto, tablePhoto } from "../lib/catalog-art";
 import { catalogOptions, searchCatalog } from "../lib/catalog";
 import { catalogFilters, catalogUrl } from "../lib/catalog-filters";
+import { eventTypes } from "../lib/event-budget";
+import { HomeCalculator } from "./home-calculator";
+import { ReadyMenus } from "./ready-menus";
 import { ServiceCard } from "./catalog-components";
+import { SponsoredResults } from "./sponsored-results";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const [{ categories, regions }, { services }] = await Promise.all([
-    catalogOptions(), searchCatalog(catalogFilters({ region: "buxoro", category: "venues" })),
-  ]);
+const mainCategories = ["venues", "music", "photo", "catering", "decor", "transport"];
+const steps = [
+  { icon: Sparkles, title: "Reja tuzing", text: "Tadbir, mehmonlar soni va byudjetni kiriting.", href: "/ai-planner" },
+  { icon: Search, title: "Xizmatlarni toping", text: "Xizmatlarni narx, sig‘im va bo‘sh vaqt bo‘yicha taqqoslang.", href: "/services" },
+  { icon: CalendarCheck, title: "Bron qiling", text: "Hamkordan tasdiq oling va xarajatlarni bir joyda kuzating.", href: "/dashboard/bookings" },
+];
 
-  return (
-    <main>
-      <section className="page-width grid gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-20">
-        <div>
-          <p className="mb-5 text-sm font-semibold tracking-wide text-bronze">Buxorodan butun O‘zbekistonga!</p>
-          <h1 className="max-w-xl font-serif text-5xl leading-[1.04] tracking-tight md:text-6xl xl:text-7xl">Orzuingizdagi tadbirni oson tashkil eting!</h1>
-          <p className="mt-5 text-lg text-stone-700">Har qanday tadbir. Barcha xizmatlar. Bitta platforma.</p>
-          <form action="/services" className="mt-8 grid gap-3 rounded-3xl border border-bronze/15 bg-white p-4 shadow-sm sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <label className="field">Hudud <select name="region" defaultValue="buxoro"><option value="">Barcha hududlar</option>{regions.map((region) => <option key={region.id} value={region.slug}>{region.name}</option>)}</select></label>
-            <label className="field">Xizmat <input name="q" placeholder="Xizmat nomi" maxLength={100} /></label>
-            <button className="primary-button" type="submit">Qidirish</button>
-          </form>
-          <Link href="/ai-planner" className="mt-5 inline-block font-semibold text-bronze underline">AI bilan tadbirni rejalashtirish</Link>
+export default async function Home() {
+  const [{ categories, regions }, venues, top] = await Promise.all([
+    catalogOptions(),
+    searchCatalog(catalogFilters({ region: "buxoro", category: "venues", sort: "rating" })),
+    searchCatalog(catalogFilters({ region: "buxoro", rating: "4", sort: "rating" })),
+  ]);
+  const featured = [...venues.services.slice(0, 1), ...top.services.filter((item) => item.category.slug !== "venues")].slice(0, 3);
+  const visibleServices = featured.length ? featured : venues.services.slice(0, 3);
+  const photoCategories = mainCategories.flatMap((slug) => categories.filter((category) => category.slug === slug));
+  const otherCategories = categories.filter((category) => !mainCategories.includes(category.slug));
+
+  return <main>
+    <div className="page-width home-top">
+      <section className="home-hero">
+        <Image src={heroPhoto} alt="" fill preload sizes="(max-width: 1280px) 100vw, 1200px" className="hero-photo" />
+        <div className="hero-shade" />
+        <div className="hero-copy">
+          <p className="hero-kicker"><MapPin size={15} aria-hidden="true" /> Buxorodan butun O‘zbekistonga</p>
+          <h1>Orzuingizdagi tadbirni <em>oson tashkil eting!</em></h1>
+          <p className="hero-summary">To‘yxonadan dasturxongacha, tadbiringizga kerakli xizmatlarni bir joyda toping.</p>
+          <div className="flex flex-wrap gap-3"><Link href="/ai-planner" className="primary-button gold-button"><Sparkles size={18} aria-hidden="true" /> AI bilan rejalash</Link><Link href="/services" className="hero-secondary">Xizmatlarni ko‘rish <ArrowRight size={17} aria-hidden="true" /></Link></div>
         </div>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-stone-800 shadow-xl">
-          <Image src={hero} alt="Buxoro uslubidagi gullar va shamlar bilan bezatilgan tantanalar zali" fill preload sizes="(max-width: 1023px) 100vw, 52vw" className="object-cover" />
-        </div>
+        <span className="hero-image-note">Illyustrativ rasm</span>
       </section>
-      <div className="page-width"><SponsoredResults surface="HOME" /></div>
-      <section className="page-width pb-12">
-        <h2 className="font-serif text-4xl">Xizmat toifalari</h2>
-        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-          {categories.map((category) => <Link key={category.id} href={catalogUrl({ category: category.slug })} className="flex min-h-20 items-center rounded-2xl border border-bronze/15 bg-white px-4 font-semibold text-bronze transition hover:border-bronze hover:bg-champagne/15">{category.name}</Link>)}
-        </div>
-      </section>
-      {services.length > 0 && <section className="page-width pb-16"><div className="mb-5 flex flex-wrap items-end justify-between gap-4"><h2 className="font-serif text-4xl">Buxorodagi tadbir zallari</h2><Link className="font-semibold text-bronze underline" href={catalogUrl({ region: "buxoro", category: "venues" })}>Barcha zallar</Link></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{services.slice(0, 3).map((service) => <ServiceCard key={service.id} service={service} />)}</div></section>}
-      <section className="border-y border-bronze/15 bg-white">
-        <div className="page-width grid gap-6 py-12 sm:grid-cols-3">
-          <div><CalendarDays aria-hidden="true" className="text-bronze" /><h2 className="mt-3 font-serif text-2xl">Tadbirni rejalang</h2><p className="my-2 text-sm text-stone-700">Mehmonlar soni va byudjetni yozing. Tejamkor, muvozanatli yoki premium reja tanlang.</p><Link className="text-sm font-semibold text-bronze underline" href="/ai-planner">AI reja yaratish</Link></div>
-          <div><Utensils aria-hidden="true" className="text-bronze" /><h2 className="mt-3 font-serif text-2xl">Dasturxonni hisoblang</h2><p className="my-2 text-sm text-stone-700">200 mehmon uchun 10 o‘rinli 20 stol. Bir stolni sozlang va jami narxni ko‘ring.</p><Link className="text-sm font-semibold text-bronze underline" href="/table-builder">3D dasturxonni ochish</Link></div>
-          <div><Handshake aria-hidden="true" className="text-bronze" /><h2 className="mt-3 font-serif text-2xl">Xizmatni bron qiling</h2><p className="my-2 text-sm text-stone-700">Bo‘sh vaqtni tekshiring va xizmat ko‘rsatuvchiga so‘rov yuboring.</p><Link className="text-sm font-semibold text-bronze underline" href="/services">Xizmatlarni ko‘rish</Link></div>
-        </div>
-      </section>
-      <ReadyMenus />
-      <div className="page-width pt-12"><HomeCalculator /></div>
-      <section className="page-width grid items-start gap-6 py-12 lg:grid-cols-2">
-        <div className="rounded-3xl bg-ink p-7 text-white sm:p-9"><h2 className="font-serif text-3xl">Tadbir xizmatlarini ko‘rsatasizmi?</h2><p className="mt-3 text-stone-200">Katalog e’loni, mavjudlik kalendari va bron so‘rovlarini bitta kabinetdan boshqaring.</p><Link className="mt-5 inline-block font-semibold text-champagne underline" href="/partners">Hamkor sifatida qo‘shilish</Link></div>
-        <div><h2 className="font-serif text-3xl">Ko‘p so‘raladigan savollar</h2>
-          <details className="mt-4 rounded-xl border border-bronze/15 bg-white p-4"><summary className="cursor-pointer font-semibold">Bron qachon tasdiqlanadi?</summary><p className="mt-2 text-sm">Hamkor so‘rovni tasdiqlagach, tanlangan vaqt kalendarda band bo‘ladi.</p></details>
-          <details className="mt-3 rounded-xl border border-bronze/15 bg-white p-4"><summary className="cursor-pointer font-semibold">Demo to‘lovda pul yechiladimi?</summary><p className="mt-2 text-sm">Demo to‘lov faqat namoyish uchun qayd etiladi.</p></details>
-          <Link className="mt-4 inline-block font-semibold text-bronze underline" href="/customs">Hududiy urf-odatlar</Link>
-        </div>
-      </section>
-    </main>
-  );
+      <form action="/services" className="finder">
+        <label className="field"><span><MapPin size={17} aria-hidden="true" /> Hudud</span><select name="region" defaultValue="buxoro"><option value="">Barcha hududlar</option>{regions.map((region) => <option key={region.id} value={region.slug}>{region.name}</option>)}</select></label>
+        <label className="field"><span><Search size={17} aria-hidden="true" /> Qanday xizmat kerak?</span><input name="q" placeholder="To‘yxona, fotograf yoki katering" maxLength={100} /></label>
+        <button className="primary-button" type="submit">Qidirish <ArrowRight size={17} aria-hidden="true" /></button>
+      </form>
+      <Suspense><SponsoredResults surface="HOME" /></Suspense>
+    </div>
+
+    <section className="page-width home-section">
+      <div className="section-heading"><div><p className="eyebrow">Xizmatlar katalogi</p><h2>Tadbiringiz uchun hammasi</h2></div><Link href="/services" className="text-link">Barcha xizmatlar <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+      <div className="category-grid">{photoCategories.map((category) => <Link key={category.id} href={catalogUrl({ category: category.slug })} className="category-card">
+        <Image src={categoryPhoto(category.slug)!} alt="" fill sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 195px" />
+        <span>{category.name} <ArrowUpRight size={16} aria-hidden="true" /></span>
+      </Link>)}</div>
+      {otherCategories.length > 0 && <div className="mt-4 flex flex-wrap items-center gap-2">{otherCategories.map((category) => <Link className="pill category-pill" key={category.id} href={catalogUrl({ category: category.slug })}>{category.name}</Link>)}<span className="ml-auto text-xs text-stone-600">Toifa rasmlari illyustrativ</span></div>}
+    </section>
+
+    {visibleServices.length > 0 && <section className="featured-band"><div className="page-width home-section">
+      <div className="section-heading"><div><p className="eyebrow">Buxoro katalogi</p><h2>Tavsiya etilgan xizmatlar</h2></div><Link href={catalogUrl({ region: "buxoro" })} className="text-link">Buxoro xizmatlari <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visibleServices.map((service) => <ServiceCard key={service.id} service={service} />)}</div>
+    </div></section>}
+
+    <section className="page-width home-section">
+      <div className="feature-grid">
+        <article className="planner-feature ornament">
+          <span className="feature-icon"><Sparkles aria-hidden="true" /></span>
+          <p className="eyebrow">AI rejalashtiruvchi</p><h2>G‘oyadan tadbir rejasigacha</h2>
+          <p>Tadbir turini tanlang. AI byudjetni taqsimlaydi va katalogdan mos xizmatlarni taklif qiladi.</p>
+          <form action="/ai-planner" className="event-picker"><label className="field"><span>Tadbir turi</span><select name="group" defaultValue={eventTypes.WEDDING}>{Object.entries(eventTypes).map(([id, label]) => <option key={id}>{label}</option>)}</select></label><button className="primary-button gold-button" type="submit">Reja tuzish <ArrowRight size={17} aria-hidden="true" /></button></form>
+        </article>
+        <article className="table-feature">
+          <Image src={tablePhoto} alt="" fill sizes="(max-width: 900px) 100vw, 600px" />
+          <div className="table-shade" />
+          <div className="table-feature-copy"><span className="feature-icon"><Utensils aria-hidden="true" /></span><p className="eyebrow">Interaktiv 3D</p><h2>Dasturxonni ko‘rib tanlang</h2><p>Bir stolni tuzing, taom miqdorini o‘zgartiring va barcha mehmonlar uchun narxni hisoblang.</p><Link className="hero-secondary" href="/table-builder">3D dasturxonni ochish <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+          <span className="hero-image-note">Illyustrativ rasm</span>
+        </article>
+      </div>
+    </section>
+
+    <section className="page-width home-section pt-0">
+      <div className="section-heading"><div><p className="eyebrow">Qanday ishlaydi</p><h2>Tadbir sari uch qadam</h2></div></div>
+      <div className="grid gap-4 md:grid-cols-3">{steps.map(({ icon: Icon, title, text, href }) => <Link key={href} href={href} className="step-card"><Icon size={23} aria-hidden="true" /><h3>{title}</h3><p>{text}</p><ArrowUpRight className="step-arrow" size={18} aria-hidden="true" /></Link>)}</div>
+    </section>
+    <Suspense fallback={<div className="page-width"><SectionSkeleton /></div>}><ReadyMenus /></Suspense>
+    <div className="page-width pb-14"><HomeCalculator /></div>
+    <section className="page-width pb-16">
+      <div className="partner-band ornament"><div><p className="eyebrow"><Heart size={15} aria-hidden="true" /> Hamkorlik</p><h2>Tadbir xizmatlarini ko‘rsatasizmi?</h2><p>Katalog e’loni, mavjudlik kalendari va bron so‘rovlarini bitta kabinetdan boshqaring.</p></div><Link href="/partners" className="primary-button gold-button">Hamkor bo‘lish <ArrowRight size={17} aria-hidden="true" /></Link></div>
+      <div className="mt-7 grid gap-4 sm:grid-cols-2"><details className="faq"><summary><Users size={18} aria-hidden="true" /> Bron qachon tasdiqlanadi?</summary><p>Hamkor so‘rovni tasdiqlagach, tanlangan vaqt kalendarda band bo‘ladi.</p></details><details className="faq"><summary><Camera size={18} aria-hidden="true" /> E’lonlardagi rasmlar haqiqiymi?</summary><p>Namunaviy fotosuratlarda «Illyustrativ rasm» belgisi bor. Hamkor joylagan rasmlar xizmat sahifasida ko‘rinadi.</p></details></div>
+      <Link className="text-link mt-5" href="/customs"><Mic2 size={16} aria-hidden="true" /> Hududiy urf-odatlar</Link>
+    </section>
+  </main>;
 }

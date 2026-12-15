@@ -19,7 +19,7 @@ Start with [HANDOVER.md](HANDOVER.md), then read [IMPLEMENTATION_PLAN.md](IMPLEM
 
 ## Current repository stage
 
-The local demo passes the full release suite, including administrator monitoring and quote notifications. See HANDOVER.md for the verified commands and remaining product scope.
+The premium UI release passes production smoke and Chrome verification of 60 route and state combinations at two viewport sizes. Browser evidence is indexed in docs/screenshots/README.md. See HANDOVER.md for the verified commands and remaining product scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

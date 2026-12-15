@@ -8,8 +8,8 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 - Local Git, dependency lockfile, environment template, catalog seed, and eleven forward migrations.
 - The local seed has 14 regions, 13 Bukhara city/district entries, 12 categories, 23 fictional businesses, 41 services and resources, 25 catering items, three role accounts, and a 200 guest demo event. Two successive seed runs succeeded.
-- Public HTTP smoke passed for home, service search, service details, planner, table builder, partner page, login, and registration routes. All three seeded roles signed in. Anonymous and customer access to the administrator dashboard was correctly redirected.
-- Twenty automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
+- Public HTTP smoke passed for home, service search, service details, planner, table builder, partner page, login, and registration routes. All three roles signed in during release verification. Anonymous and customer access to the administrator dashboard was correctly redirected.
+- Twenty-one automated tests currently pass, covering calculations, role separation, price constraints, migration chain, booking collision protection, and duplicate payment prevention.
 
 - Production build and startup passed. The isolated write suite passed registration, event creation, AI plan application, booking, confirmation, demo payment, and catering persistence.
 
@@ -23,11 +23,13 @@ Next.js App Router (TypeScript, React, Tailwind) serves Uzbek Latin pages. Prism
 
 Release smoke verified photo uploads, unpublished cover protection, service packages, menu presets, comparison routes, service moderation, protected operations search and duplicate quote notification prevention.
 
+The premium interface uses shared role-aware navigation and database-backed counts and totals. Lint, typecheck, 21 automated tests, production build and the full production smoke suite passed. Chrome checked 120 visits at 1440 × 1000 and 390 × 844, including all three local demo shortcuts, modal and mobile navigation, food quantity and price controls, and WebGL. The script reported zero horizontal page overflow and zero browser console errors. The original database passed a read-only integrity check with zero foreign key errors. Catalog fallback illustrations are credited in [the design notes](docs/PREMIUM-UI.md). Public and dashboard screenshots are indexed in [the screenshot gallery](docs/screenshots/README.md).
+
 ## Partially implemented features
 
 - Source and routes exist for customer events, manual expenses, AI planning and event assistance, booking, simulated payments, table configurations, business service and calendar management, and baseline admin moderation. The complete demo write flow passed on a disposable production database.
 - Groq integration writes validated advice around deterministic, catalog based allocations. Local fallback and pure calculations are covered. A live key and network are needed to verify the live path.
-- The table builder stores configurations and optional budget expenses. Earlier browser testing verified WebGL rendering, live totals and the 390 px responsive layout. In the resumed session the browser tool was unavailable, and the current build passed the HTTP check and saved-configuration flow.
+- The table builder stores configurations and optional budget expenses. The Chrome walkthrough exercises the 2D controls, compares the live price, and opens the WebGL viewer.
 - Business and administrator pages cover core management. The administrator can search bookings, service orders and simulated payments. Broader CRUD and analytics remain incomplete.
 
 ## Remaining tasks in priority order
@@ -49,6 +51,7 @@ Release smoke verified photo uploads, unpublished cover protection, service pack
 - Move shared calculations into pure TypeScript and rerun financial calculations on the server before persistence.
 - Use database constraints, unique keys, and triggers for resource overlap and duplicate success even if an application path is bypassed. Preserve custom SQL during later SQLite table rebuilds.
 - Session identity comes from Auth.js. Resolve active account roles from the database on protected requests. Scope event mutations to owners or editor members and business mutations to their owners.
+- Enable one-click demo sign-in only with explicit opt-in, development mode, and an exact loopback host matching AUTH_URL. Production blocks seeded administrator credentials and seeded administrator sessions. Release smoke provisions a separate administrator only in its disposable database.
 - Treat Groq output and user text as untrusted. Validate model responses and keep actual catalog prices independent from model text.
 
 ## Database and API structure
@@ -83,27 +86,52 @@ npm.cmd run build
 npm.cmd run start
 ~~~
 
-For a full write smoke run, provision an isolated SQLite database and use an alternate port. Never point it at user records.
+For a complete production write smoke run, use a new disposable SQLite filename each time. Keep the production and browser ports aligned with their corresponding AUTH_URL values.
 
 ~~~powershell
-# Choose a new smoke*.db filename for each write run, in both shells.
-$env:DATABASE_URL = 'file:./prisma/smoke-final-ops.db'
-# Use a whitespace override to exercise local AI even if a live key is configured.
+$env:DATABASE_URL = 'file:./prisma/smoke-premium-ui.db'
+$env:SMOKE_DATABASE_FILE = 'prisma/smoke-premium-ui.db'
+$env:SMOKE_ADMIN_EMAIL = 'ui-verification-admin@example.invalid'
 $env:GROQ_API_KEY = ' '
-$env:AUTH_URL = 'http://localhost:3012'
+$env:AUTH_URL = 'http://localhost:3021'
+$env:TUYCHI_LOCAL_DEMO = '1'
 npm.cmd run db:init
 npm.cmd run db:seed
-npm.cmd run start -- --hostname localhost --port 3001
+node scripts/prepare-smoke-admin.mjs
+npm.cmd run build
+npm.cmd run start -- --hostname localhost --port 3021
 ~~~
 
-In a second shell:
+In a second PowerShell shell, set the same isolated database filename and test administrator email:
 
 ~~~powershell
-$env:SMOKE_URL = 'http://localhost:3012'
-$env:SMOKE_DATABASE_FILE = 'prisma/smoke-final-ops.db'
-node scripts/smoke.mjs --write --quote --invite --community --commerce --release --operations
+$env:SMOKE_URL = 'http://localhost:3021'
+$env:SMOKE_DATABASE_FILE = 'prisma/smoke-premium-ui.db'
+$env:SMOKE_ADMIN_EMAIL = 'ui-verification-admin@example.invalid'
+node scripts/smoke.mjs --write --quote --invite --community --commerce --release --operations --production
 ~~~
+
+After HTTP smoke succeeds, stop the test production server and use the same disposable database for interactive browser verification:
+
+~~~powershell
+$env:DATABASE_URL = 'file:./prisma/smoke-premium-ui.db'
+$env:AUTH_URL = 'http://localhost:3022'
+$env:TUYCHI_LOCAL_DEMO = '1'
+$env:TUYCHI_BROWSER_SMOKE = '1'
+$env:GROQ_API_KEY = ' '
+npm.cmd run dev -- --hostname localhost --port 3022
+~~~
+
+In a second shell, set the local Chrome path and run the browser script. If using the Playwright browser, install it with `npx.cmd playwright install chromium` and omit UI_CHROME_PATH.
+
+~~~powershell
+$env:UI_SMOKE_DATABASE_FILE = 'prisma/smoke-premium-ui.db'
+$env:UI_CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+node scripts/ui-smoke.mjs
+~~~
+
+The browser test creates screenshot evidence and turns on the public invitation for its disposable fixture. The isolated build directory allows the regular local demo to keep running.
 
 ## Next implementation step
 
-The local hackathon demo is ready. For the next development pass, implement event editing and service attachment with existing event access checks, then extend the release suite. Follow [DEMO.md](DEMO.md) to present the verified demo.
+The local premium hackathon demo is ready. For a repeat presentation, start on localhost and enable demo sign-in through the explicit environment flag from the README. For the next development pass, implement event editing and service attachment with existing event access checks, then extend the release suite. Follow [DEMO.md](DEMO.md) to present the verified demo.

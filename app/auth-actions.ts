@@ -3,6 +3,8 @@
 import { randomUUID } from "node:crypto";
 
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
+import { demoAccounts, localDemoAllowed } from "../lib/demo-login";
 import { redirect } from "next/navigation";
 import { signIn, signOut } from "../auth";
 import { loginFields, registrationFields } from "../lib/auth-validation";
@@ -44,4 +46,19 @@ export async function register(form: FormData) {
 
 export async function logOut() {
   await signOut({ redirectTo: "/" });
+}
+
+export async function logInDemo(role: keyof typeof demoAccounts) {
+  const host = (await headers()).get("host");
+  if (!localDemoAllowed(process.env.NODE_ENV, process.env.TUYCHI_LOCAL_DEMO, process.env.AUTH_URL, host)) redirect("/login?error=demo");
+  if (typeof role !== "string" || !Object.hasOwn(demoAccounts, role)) redirect("/login?error=demo");
+
+  const email = demoAccounts[role].email;
+  const password = process.env.DEMO_PASSWORD;
+  const account = await db.user.findUnique({ where: { email }, select: { role: true, isActive: true } });
+  if (!password || !account?.isActive || account.role !== role) redirect("/login?error=demo");
+  const form = new FormData();
+  form.set("email", email);
+  form.set("password", password);
+  await logIn(form);
 }

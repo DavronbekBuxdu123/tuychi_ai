@@ -76,3 +76,11 @@ Scaffold the Next.js application, add Prisma/SQLite and the environment template
 - ESLint, TypeScript, 20 automated tests, production build and the full release smoke suite including the operations checks passed. All writes ran against isolated SQLite files.
 - Read-only checks on the existing local database reported `integrity_check=ok` and zero foreign key errors. Restarted the old development process that held a stale Prisma client. The homepage, 3D builder, products and service detail returned HTTP 200 on port 3000.
 - Browser tooling was unavailable in the resumed session. The earlier browser verification of WebGL and the 390 px layout remains recorded above. The final release was verified over HTTP in deterministic AI mode.
+
+## Premium UI release
+
+- Refreshed the home page, service and product browsing, authentication, all three role workspaces, and table builder. Used the supplied palette, shared component styles, role navigation, real catalog and dashboard data, and marked illustrative images.
+- Added explicitly enabled loopback-only demo shortcuts for the three seeded roles. Production denies seed admin credentials and sessions. Existing server authorization, persistent data, schema and simulated payment flows were preserved.
+- Fixed charts extending beyond three mobile pages and added a brand favicon. Next.js browser tests use a separate ignored output directory so production builds can run independently.
+- Lint, typecheck, 21 tests, production build and the full release, operations and production smoke suite passed. Chrome inspected 120 visits at 1440 × 1000 and 390 × 844 and passed the three role logins, mobile menus, help dialog, food filters and totals, and WebGL. Saved 29 screenshots from the disposable database. The main SQLite database passed read-only integrity and foreign key checks.
+- Live Groq and real payment gateways were outside verification. Next, implement event editing and direct service attachment with existing event access checks.

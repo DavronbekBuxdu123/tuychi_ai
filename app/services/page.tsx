@@ -18,8 +18,8 @@ export default async function ServicesPage({ searchParams }: Props) {
 
   return (
     <main className="page-width py-12 sm:py-16">
-      <h1 className="font-serif text-5xl sm:text-6xl">Tadbir xizmatlari</h1>
-      <form action="/services" className="mt-8 grid gap-4 rounded-3xl border border-bronze/15 bg-white p-6 sm:grid-cols-2 lg:grid-cols-4">
+      <header className="catalog-heading"><p className="eyebrow">To‘ychi AI katalogi</p><h1>Tadbir xizmatlari</h1><p className="mt-3 text-stone-700">Hudud, narx, sig‘im va sana bo‘yicha mos xizmatlarni toping.</p></header>
+      <form action="/services" className="catalog-filter mt-6 grid gap-4 rounded-3xl border border-bronze/15 bg-white p-6 sm:grid-cols-2 lg:grid-cols-4">
         <label className="field sm:col-span-2">Xizmat nomi <input name="q" defaultValue={filters.q} placeholder="Masalan, to‘yxona yoki fotograf" maxLength={100} /></label>
         <label className="field">Hudud <select name="region" defaultValue={filters.region}><option value="">Barcha hududlar</option>{regions.map((region) => <option key={region.id} value={region.slug}>{region.name}</option>)}</select></label>
         <label className="field">Tuman yoki shahar <select name="district" defaultValue={filters.district}><option value="">Barcha tumanlar</option>{districts.map((district) => <option key={district.id} value={district.slug}>{district.name}</option>)}</select></label>

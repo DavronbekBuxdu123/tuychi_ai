@@ -52,6 +52,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16",
+    "playwright": "^1.66.0",
     "prisma": "^7",
     "tailwindcss": "^4",
     "tsx": "^4",

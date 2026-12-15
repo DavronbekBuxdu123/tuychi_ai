@@ -43,14 +43,18 @@ function session() {
     return html;
   }
 
-  async function logIn(email, destination) {
+  async function credentials(email) {
     const csrf = await request("/api/auth/csrf");
     assert.equal(csrf.status, 200);
     const { csrfToken } = await csrf.json();
-    const result = await request("/api/auth/callback/credentials", {
+    return request("/api/auth/callback/credentials", {
       method: "POST",
       body: new URLSearchParams({ csrfToken, email, password, callbackUrl: new URL("/account", base).href }),
     });
+  }
+
+  async function logIn(email, destination) {
+    const result = await credentials(email);
     assert.equal(result.status, 302);
     assert.equal(new URL(result.headers.get("location"), base).pathname, "/account");
     const account = await request("/account");
@@ -77,7 +81,7 @@ function session() {
     return location ? new URL(location, base) : null;
   }
 
-  return { request, page, logIn, submit };
+  return { request, page, credentials, logIn, submit };
 }
 
 const customer = session();
@@ -95,7 +99,18 @@ assert.equal(protectedAdmin.status, 307);
 assert.equal(new URL(protectedAdmin.headers.get("location"), base).pathname, "/login");
 await customer.logIn("mijoz@demo.tuychi-ai.uz", "/dashboard");
 await business.logIn("hamkor@demo.tuychi-ai.uz", "/business");
-await admin.logIn("admin@demo.tuychi-ai.uz", "/admin");
+if (process.argv.includes("--production")) {
+  const login = await guest.page("/login", "Hisobga kirish");
+  assert.ok(!login.includes("Mahalliy demo hisoblari"));
+  const rejected = await guest.credentials("admin@demo.tuychi-ai.uz");
+  assert.equal(rejected.status, 302);
+  assert.notEqual(new URL(rejected.headers.get("location"), base).pathname, "/account");
+  assert.equal(new URL((await guest.request("/admin")).headers.get("location"), base).pathname, "/login");
+  assert.ok(process.env.SMOKE_ADMIN_EMAIL, "Set SMOKE_ADMIN_EMAIL to the isolated production test administrator.");
+}
+await admin.logIn(process.env.SMOKE_ADMIN_EMAIL || "admin@demo.tuychi-ai.uz", "/admin");
+await customer.page("/dashboard", "Mijoz kabineti");
+await business.page("/business", "Hamkor kabineti");
 const wrongRole = await customer.request("/admin");
 assert.equal(wrongRole.status, 307);
 assert.equal(new URL(wrongRole.headers.get("location"), base).pathname, "/dashboard");

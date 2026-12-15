@@ -19,6 +19,7 @@
 # Dependencies and generated output
 node_modules/
 .next/
+.next-browser-smoke/
 out/
 dist/
 coverage/

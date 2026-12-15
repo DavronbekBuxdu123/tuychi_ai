@@ -34,6 +34,16 @@ npm.cmd run dev
 
 Mahalliy `DEMO_PASSWORD` qiymatidan foydalaning. Seed 200 mehmon va 200 000 000 so‘m byudjetli Buxoro to‘yini, 41 ta demo xizmatni va 25 ta katering mahsulotini qo‘shadi. Demo hamkor Zarafshon zali bronlarini tasdiqlaydi.
 
+Tezkor demo tugmalarini mahalliy sinovda yoqish uchun PowerShell orqali:
+
+~~~powershell
+$env:TUYCHI_LOCAL_DEMO = '1'
+$env:AUTH_URL = 'http://localhost:3000'
+npm.cmd run dev -- --hostname localhost
+~~~
+
+Sahifani aynan [localhost:3000](http://localhost:3000/login) orqali oching. Production rejimida demo tugmalari o‘chiriladi va seed orqali yaratilgan demo administrator hisobi bloklanadi.
+
 Jonli AI tavsiyalari uchun `.env`da `GROQ_API_KEY`ni, kerak bo‘lsa `AI_MODEL` va `AI_BASE_URL`ni belgilang. Kalit bo‘lmasa, AI rejalashtiruvchi mahalliy demo rejimidan foydalanadi.
 
 ## Tekshirish
@@ -49,4 +59,4 @@ npm.cmd run start
 
 `scripts/smoke.mjs` ishlayotgan serverni talab qiladi. To‘liq yozuv sinovi uchun alohida baza va portdan foydalaning. Aniq buyruqlar [HANDOVER.md](HANDOVER.md) faylida.
 
-Hackathon namoyishi bosqichlari [DEMO.md](DEMO.md) faylida.
+Hackathon namoyishi bosqichlari [DEMO.md](DEMO.md) faylida. Yangilangan sahifalarning desktop va mobil ko‘rinishlari [skrinshotlar galereyasida](docs/screenshots/README.md).

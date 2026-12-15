@@ -1,3 +1,5 @@
+import { ArrowUpRight, CalendarDays, ClipboardList, ShieldCheck, Store, Users, Wallet } from "lucide-react";
+import { WorkspaceMetrics } from "../../components/workspace-metrics";
 import Link from "next/link";
 import { requireRole } from "../../lib/current-user";
 import { db } from "../../lib/db";
@@ -17,18 +19,18 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     db.user.findMany({ where: query ? { OR: [{ name: { contains: query } }, { email: { contains: query } }] } : {}, select: { id: true, name: true, email: true, role: true, isActive: true }, orderBy: { createdAt: "desc" }, take: 40 }),
   ]);
 
-  const stats = [["Hisoblar", userCount], ["Hamkorlar", businessCount], ["Tadbirlar", events], ["Bronlar", bookings], ["Demo to‘lovlar", formatUzs(payments._sum.amountUzs ?? 0)]] as const;
+  const stats = [
+    { label: "Hisoblar", value: userCount, icon: <Users size={20} /> },
+    { label: "Hamkorlar", value: businessCount, icon: <Store size={20} /> },
+    { label: "Tadbirlar", value: events, icon: <CalendarDays size={20} /> },
+    { label: "Bronlar", value: bookings, icon: <ClipboardList size={20} /> },
+    { label: "Demo to‘lovlar", value: formatUzs(payments._sum.amountUzs ?? 0), icon: <Wallet size={20} /> },
+  ];
   return <AccountShell title="Administrator paneli" name={user.name}>
-    <Link href="/admin/reviews" className="mt-5 inline-block text-bronze underline">Sharhlarni boshqarish</Link>
-    <Link href="/admin/products" className="ml-4 text-bronze underline">Mahsulotlar nazorati</Link> <Link href="/admin/advertising" className="ml-4 text-bronze underline">Reklama</Link> <Link href="/admin/settings" className="ml-4 text-bronze underline">Tariflar</Link> <Link href="/admin/categories" className="ml-4 text-bronze underline">Toifa va hududlar</Link> <Link href="/admin/services" className="ml-4 text-bronze underline">Xizmatlar nazorati</Link>
-    <nav className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-bronze" aria-label="Amallar nazorati">
-      <Link className="underline" href="/admin/bookings">Bronlar</Link>
-      <Link className="underline" href="/admin/orders">Xizmat buyurtmalari</Link>
-      <Link className="underline" href="/admin/payments">Demo to‘lovlar</Link>
-    </nav>
-    <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">{stats.map(([label, value]) => <div key={label} className="rounded-2xl border border-bronze/15 bg-white p-4"><dt className="text-sm">{label}</dt><dd className="mt-2 font-bold">{value}</dd></div>)}</dl>
+    <section className="workspace-banner ornament"><div><p className="eyebrow"><ShieldCheck size={16} /> Platforma nazorati</p><h2>To‘ychi AI umumiy holati</h2><p className="mt-3 text-sm">Hisoblar, hamkorlar va demo tranzaksiyalar ustidan nazorat.</p></div><Link className="primary-button gold-button" href="/admin/payments">Demo tranzaksiyalar <ArrowUpRight size={18} /></Link></section>
+    <WorkspaceMetrics items={stats} />
     <form className="mt-6 flex max-w-lg items-end gap-3" action="/admin"><label className="field flex-1">Hisob yoki hamkor<input name="q" defaultValue={query} /></label><button className="primary-button" type="submit">Qidirish</button></form>
-    <div className="mt-6 grid gap-6 lg:grid-cols-2">
+    <div className="workspace-grid workspace-grid-even">
       <section className="rounded-3xl border border-bronze/15 bg-white p-6"><h2 className="font-serif text-3xl">Hamkorlar</h2><ul className="mt-4 divide-y divide-stone-200">
         {businesses.map((business) => <li key={business.id} className="py-3"><p className="font-bold">{business.name}</p><p className="text-sm text-stone-700">{labels[business.status]} {business.isDemo && "· Demo"}</p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm text-bronze">{(["APPROVED", "REJECTED", "SUSPENDED"] as const).filter((status) => status !== business.status).map((status) => <form key={status} action={businessStatus.bind(null, business.id, status)}><button type="submit" className="underline">{status === "APPROVED" ? "Tasdiqlash" : status === "REJECTED" ? "Rad etish" : "To‘xtatish"}</button></form>)}</div>

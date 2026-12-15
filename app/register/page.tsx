@@ -1,3 +1,5 @@
+import { AuthFrame } from "../auth-frame";
+import { SubmitButton } from "../../components/submit-button";
 import Link from "next/link";
 import { register } from "../auth-actions";
 
@@ -8,8 +10,8 @@ export default async function RegisterPage({
 }) {
   const { error, kind } = await searchParams;
   return (
-    <main className="page-width py-14">
-      <section className="mx-auto max-w-md rounded-3xl border border-bronze/15 bg-white p-7 sm:p-10">
+    <AuthFrame>
+        <p className="eyebrow">To‘ychi AI hisoblari</p>
         <h1 className="font-serif text-4xl">Ro‘yxatdan o‘tish</h1>
         {error && (
           <p role="alert" className="mt-4 text-red-800">
@@ -18,6 +20,10 @@ export default async function RegisterPage({
               : "Ism, elektron pochta va parolni tekshiring."}
           </p>
         )}
+                <div className="register-choice">
+          <Link href="/register" aria-current={kind !== "business" ? "page" : undefined}>Mijoz</Link>
+          <Link href="/register?kind=business" aria-current={kind === "business" ? "page" : undefined}>Hamkor</Link>
+        </div>
         <form action={register} className="mt-6 grid gap-4">
           {kind === "business" && (
             <>
@@ -59,9 +65,9 @@ export default async function RegisterPage({
               required
             />
           </label>
-          <button type="submit" className="primary-button">
+          <SubmitButton>
             Hisob yaratish
-          </button>
+          </SubmitButton>
         </form>
         <Link
           href="/login"
@@ -69,7 +75,6 @@ export default async function RegisterPage({
         >
           Hisobga kirish
         </Link>
-      </section>
-    </main>
+    </AuthFrame>
   );
 }
