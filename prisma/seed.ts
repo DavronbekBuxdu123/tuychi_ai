@@ -42,7 +42,7 @@ const listings = [
 
 
 
-async function seed() {
+async function seedFoundation() {
   await db.$transaction(async (tx) => {
     for (const [slug, name] of regions) {
       await tx.region.upsert({ where: { slug }, create: { slug, name }, update: {} });
@@ -137,6 +137,10 @@ async function seed() {
     }
   }, { maxWait: 30_000, timeout: 480_000 });
   await seedDemoAccounts();
+}
+
+async function seed() {
+  if (!process.argv.includes("--extras-only")) await seedFoundation();
   await seedCommunity();
   await seedCommerce();
   await seedReleaseContent();

@@ -22,5 +22,5 @@ export async function seedCommerce() {
     for (const [key, value] of Object.entries(tariffDefaults)) {
       await tx.platformSetting.upsert({ where: { key }, create: { key, value }, update: {} });
     }
-  });
+  }, { maxWait: 30_000, timeout: 480_000 });
 }

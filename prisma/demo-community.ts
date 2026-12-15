@@ -23,5 +23,5 @@ export async function seedCommunity() {
       const totals = await tx.review.aggregate({ where: { serviceId: service.id, status: "APPROVED" }, _avg: { rating: true }, _count: true });
       await tx.service.update({ where: { id: service.id }, data: { ratingAverage: totals._avg.rating ?? 0, ratingCount: totals._count } });
     }
-  });
+  }, { maxWait: 30_000, timeout: 480_000 });
 }

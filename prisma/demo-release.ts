@@ -27,5 +27,5 @@ export async function seedReleaseContent() {
         data: { name, tier, businessId: venue.businessId, items: { create: items.map((item) => ({ itemId: item.id, quantity: 1 })) } },
       });
     }
-  });
+  }, { maxWait: 30_000, timeout: 480_000 });
 }
